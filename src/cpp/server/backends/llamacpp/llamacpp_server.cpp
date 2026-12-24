@@ -893,6 +893,11 @@ void LlamaCppServer::load(const std::string& model_name,
     working_dir = path_to_utf8(executable_path.parent_path());
 #endif
 
+    // Our llama-server then stops when the GPU is missing instead of quietly running on the CPU; other builds ignore it.
+    if (device_type_ == DEVICE_GPU) {
+        env_vars.push_back({"LLAMA_REQUIRE_GPU", "1"});
+    }
+
     ServerCommand command;
     command.program = process_executable;
     command.args = std::move(args);
