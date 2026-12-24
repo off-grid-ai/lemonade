@@ -1,0 +1,14 @@
+# How the Off Grid AI engines are built
+
+One ggml core (off-grid-ai/llama.cpp, branch `ogai`), with llama.cpp, stable-diffusion.cpp and whisper.cpp built on
+top of it, and lemond as the one API in front. Set `OGAI_HOME` to a folder holding `fork-ogai` (our llama.cpp),
+`whisper-one` (whisper.cpp), `stable-diffusion.cpp` and `lemonade-src`. The commits and patches for the middle two
+are in `../engine-key`. Set `OGAI_MODELS` to the folder with the test models.
+
+- `one-core.sh`: the core and the three engines. `ONE_CORE_TARGET` picks Windows (llvm-mingw) or Android (NDK).
+- `linux-nvidia/`: engines and API for any Ubuntu 24.04-class Linux, CUDA 12, every card family.
+  `clean-check.sh` loads them on a plain Ubuntu; `clean-gpu.sh` runs all seven types there, on the card, offline.
+- `windows/`, `android/`: the API for each. `windows/check.ps1` is the seven-type check, and expects our test host.
+- `check-clip.sh`: a video has the right size, moves, and has no garbled frame.
+
+These are the scripts as used. They have run on one build machine only.
