@@ -84,6 +84,12 @@ std::string get_executable_dir() {
 }
 
 std::string get_resource_path(const std::string& relative_path) {
+    // An Android app keeps programs in a read-only library folder, so its resources live elsewhere.
+    if (const char* root = std::getenv("LEMONADE_RESOURCE_ROOT")) {
+        const fs::path path = fs::path(root) / relative_path;
+        if (fs::exists(path)) return path.string();
+    }
+
     fs::path exe_dir = get_executable_dir();
     fs::path resource_path = exe_dir / relative_path;
 
