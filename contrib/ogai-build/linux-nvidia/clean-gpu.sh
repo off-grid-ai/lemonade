@@ -10,7 +10,7 @@ if [ $G = vulkan ]; then E=$P/out-vk/engine/bin; one=llama; eng=(-v "$E:/e:ro");
 [ -x "$E/$one/llama-server" ] && [ -x "$P/out-lemond/app/lemond" ] || { echo "build first"; exit 1; }
 mounts=(); for l in $(find $M -maxdepth 1 -type l); do t=$(readlink -f "$l"); [ -f "$t" ] && mounts+=(-v "$t:$(readlink "$l"):ro"); done
 timeout 900 docker run --rm --name ogai-clean-gpu --device nvidia.com/gpu=all --network none --memory=14g --memory-swap=14g --oom-score-adj=1000 \
-  -u "$(id -u):$(id -g)" -e HOME=/work -e XDG_RUNTIME_DIR=/work/run -e LEMOND_APP=/lemond -e NVIDIA_DRIVER_CAPABILITIES=all -v "$W:/work" -v "$P/clean-api.py:/clean-api.py:ro" \
+  -u "$(id -u):$(id -g)" -e HOME=/work -e XDG_RUNTIME_DIR=/work/run -e OGAI_HOME="$R" -e LEMOND_APP=/lemond -e NVIDIA_DRIVER_CAPABILITIES=all -v "$W:/work" -v "$(cd "$(dirname "$0")" && pwd)/clean-api.py:/clean-api.py:ro" \
   "${eng[@]}" -v "$FF/ffmpeg:/usr/local/bin/ffmpeg:ro" -v "$FF/ffprobe:/usr/local/bin/ffprobe:ro" \
   -v "$P/out-lemond/app:/lemond:ro" -v "$M:$M:ro" "${mounts[@]}" \
   -v "$R/one-core/embed:$R/one-core/embed:ro" -v "$R/kokoro/out:$R/kokoro/out:ro" -v "$R/lingbot-rewriter/out:$R/lingbot-rewriter/out:ro" \
