@@ -569,6 +569,7 @@
   },
   "whispercpp": {
     "cpu": "v1.8.4",
+    "cuda": "v1.8.4",
     "vulkan": "v1.8.4",
     "rocm": "v1.8.4",
     "npu": "v1.8.4",

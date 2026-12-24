@@ -32,6 +32,8 @@ inline const BackendDescriptor descriptor = {
         {"npu", BackendTier::Core, BackendFormat::Native, {"windows"}, {{"amd_npu", {"XDNA2"}}}, "XDNA2 NPU"},
         {"metal", BackendTier::Core, BackendFormat::Native, {"macos"}, {{"metal", {}}}, "Apple Silicon GPU"},
         {"vulkan", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}, {"amd_gpu", {}}}, "x86_64 CPU"},
+        {"cuda", BackendTier::Core, BackendFormat::Native, {"windows", "linux"},
+         {{"nvidia_gpu", {"sm_75", "sm_80", "sm_86", "sm_89", "sm_90", "sm_100", "sm_120", "sm_121"}}}, "NVIDIA GPUs (Turing or newer)**"},
         {"rocm", BackendTier::Core, BackendFormat::Native, {"windows", "linux"},
          {{"amd_gpu", {"gfx1150", "gfx1151", "gfx110X", "gfx120X"}}}, "Supported AMD ROCm iGPU/dGPU families*"},
         {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}}, "x86_64 CPU"},
@@ -43,6 +45,8 @@ inline const BackendDescriptor descriptor = {
                    "ggml-org", "lemonade-sdk", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
         {"vulkan", {"Cross-platform whisper.cpp GPU runtime for most AMD and NVIDIA GPUs.",
                     "ggml-org", "lemonade-sdk", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
+        {"cuda", {"whisper.cpp on NVIDIA GPUs through CUDA.",
+                  "ggml-org", "off-grid-ai", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
         {"rocm", {"whisper.cpp specialized for AMD GPUs, built against ROCm from TheRock.",
                   "ggml-org", "lemonade-sdk", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
         {"cpu", {"whisper.cpp on the CPU alone.",
@@ -59,8 +63,8 @@ inline const BackendDescriptor descriptor = {
     /*version_policy*/  VersionPolicy::Exact,
     /*self_manages_downloads*/ false,
     /*takes_args*/      true,
-    /*arg_variants*/    {"cpu", "npu", "vulkan", "rocm"},
-    /*bin_variants*/    {"cpu", "npu"},
+    /*arg_variants*/    {"cpu", "npu", "vulkan", "cuda", "rocm"},
+    /*bin_variants*/    {"cpu", "npu", "vulkan", "cuda"},
     /*config_extra*/    nlohmann::json::object(),
 };
 

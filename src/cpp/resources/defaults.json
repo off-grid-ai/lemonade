@@ -196,6 +196,9 @@
     "npu_args": "",
     "npu_bin": "builtin",
     "rocm_args": "",
-    "vulkan_args": ""
+    "vulkan_args": "",
+    "cuda_args": "",
+    "vulkan_bin": "builtin",
+    "cuda_bin": "builtin"
   }
 }
