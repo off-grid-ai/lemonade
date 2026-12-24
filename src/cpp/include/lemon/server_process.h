@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -61,11 +62,19 @@ class NativeProcess : public ServerProcess {
 public:
     explicit NativeProcess(ProcessOutput output, std::string working_dir = "")
         : ServerProcess(output), working_dir_(std::move(working_dir)) {}
+    ~NativeProcess() override;
 
     std::string start(const ServerCommand& command) override;
+    void stop() override;
+    bool running() const override;
 
 private:
+    // With LEMONADE_ENGINES_IN_APP=1 the program is a library, run on a thread
+    // of this process: an iPhone app cannot start other programs. The process
+    // handle stays empty, so nothing can take the app for a child and kill it.
+    struct InApp;
     std::string working_dir_;
+    std::shared_ptr<InApp> in_app_;
 };
 
 // A backend server that runs in a container from a pinned image, through a

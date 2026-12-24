@@ -1,0 +1,145 @@
+diff --git a/examples/server/ogai-engine-in-app.h b/examples/server/ogai-engine-in-app.h
+new file mode 100644
+index 0000000..360bf69
+--- /dev/null
++++ b/examples/server/ogai-engine-in-app.h
+@@ -0,0 +1,43 @@
++// Lets an app run this server inside its own process (iPhone apps can't start other programs): the app loads the
++// server as a library, calls main() on a thread, and stops it with ogai_engine_stop(port).
++#pragma once
++
++#include <cstdlib>
++#include <functional>
++#include <map>
++#include <mutex>
++#include <utility>
++
++#if defined(_WIN32)
++#define OGAI_ENGINE_API extern "C" __declspec(dllexport)
++#else
++#define OGAI_ENGINE_API extern "C" __attribute__((visibility("default")))
++#endif
++
++namespace ogai {
++
++inline std::mutex & engine_mutex() { static std::mutex m; return m; }
++inline std::map<int, std::function<void()>> & engine_stops() { static std::map<int, std::function<void()>> s; return s; }
++
++// set by the app: the process's signals belong to the app, not to the server
++inline bool engine_in_app() { const char * v = std::getenv("OGAI_ENGINE_IN_APP"); return v != nullptr && *v == '1'; }
++
++// While it lives, ogai_engine_stop(port) calls stop. Must be declared after everything stop uses.
++struct engine_running {
++    int port;
++    engine_running(int port_, std::function<void()> stop) : port(port_) {
++        std::lock_guard<std::mutex> lock(engine_mutex());
++        engine_stops()[port] = std::move(stop);
++    }
++    ~engine_running() {
++        std::lock_guard<std::mutex> lock(engine_mutex());
++        engine_stops().erase(port);
++    }
++    engine_running(const engine_running &) = delete;
++    engine_running & operator=(const engine_running &) = delete;
++};
++
++} // namespace ogai
++
++// false: no server is running on this port (yet). Safe to call again until main() returns.
++OGAI_ENGINE_API bool ogai_engine_stop(int port);
+diff --git a/examples/server/server.cpp b/examples/server/server.cpp
+index b745f4d..54ccfb3 100644
+--- a/examples/server/server.cpp
++++ b/examples/server/server.cpp
+@@ -40,6 +40,18 @@ const std::string srt_format    = "srt";
+ const std::string vjson_format  = "verbose_json";
+ const std::string vtt_format    = "vtt";
+ 
++#include "ogai-engine-in-app.h"
++
++bool ogai_engine_stop(int port) {
++    std::lock_guard<std::mutex> lock(ogai::engine_mutex());
++    const auto it = ogai::engine_stops().find(port);
++    if (it == ogai::engine_stops().end()) {
++        return false;
++    }
++    it->second();
++    return true;
++}
++
+ std::function<void(int)> shutdown_handler;
+ std::atomic_flag is_terminating = ATOMIC_FLAG_INIT;
+ 
+@@ -721,6 +733,16 @@ int main(int argc, char ** argv) {
+     }
+ 
+     std::unique_ptr<httplib::Server> svr = std::make_unique<httplib::Server>();
++    // With LLAMA_API_KEY set (the name llama-server reads), every request needs that key.
++    if (const char* key = std::getenv("LLAMA_API_KEY"); key != nullptr && *key != '\0') {
++        svr->set_pre_routing_handler([bearer = std::string("Bearer ") + key](const httplib::Request& req, httplib::Response& res) {
++            if (req.get_header_value("Authorization") == bearer) {
++                return httplib::Server::HandlerResponse::Unhandled;
++            }
++            res.status = 401;
++            return httplib::Server::HandlerResponse::Handled;
++        });
++    }
+     std::atomic<server_state> state{SERVER_STATE_LOADING_MODEL};
+ 
+     struct whisper_context * ctx = whisper_init_from_file_with_params(params.model.c_str(), cparams);
+@@ -1243,7 +1265,7 @@ int main(int argc, char ** argv) {
+     svr->set_error_handler([](const Request &req, Response &res) {
+         if (res.status == 400) {
+             res.set_content("Invalid request", "text/plain");
+-        } else if (res.status != 500) {
++        } else if (res.status != 500 && res.status != 401) {
+             res.set_content("File Not Found (" + req.path + ")", "text/plain");
+             res.status = 404;
+         }
+@@ -1272,7 +1294,9 @@ int main(int argc, char ** argv) {
+             svr->stop();
+         }
+     };
++    const ogai::engine_running in_app(sparams.port, [&svr]() { svr->stop(); });
+ 
++    if (!ogai::engine_in_app()) {
+ #if defined (__unix__) || (defined (__APPLE__) && defined (__MACH__))
+     struct sigaction sigint_action;
+     sigint_action.sa_handler = signal_handler;
+@@ -1286,6 +1310,7 @@ int main(int argc, char ** argv) {
+     };
+     SetConsoleCtrlHandler(reinterpret_cast<PHANDLER_ROUTINE>(console_ctrl_handler), true);
+ #endif
++    }
+ 
+     // clean up function, to be called before exit
+     auto clean_up = [&]() {
+diff --git a/src/whisper.cpp b/src/whisper.cpp
+index 1675f33..75fe0aa 100644
+--- a/src/whisper.cpp
++++ b/src/whisper.cpp
+@@ -1324,14 +1324,24 @@ static ggml_backend_t whisper_backend_init_gpu(const whisper_context_params & pa
+         }
+     }
+ 
++    // Whoever starts us can insist on the GPU, so a missing one is an error and not a quiet switch to the CPU.
++    const char * require = getenv("WHISPER_REQUIRE_GPU");
++    const bool required = params.use_gpu && require && *require && *require != '0';
++
+     if (dev == nullptr) {
+         WHISPER_LOG_INFO("%s: no GPU found\n", __func__);
++        if (required) {
++            throw std::runtime_error("WHISPER_REQUIRE_GPU is set, and no GPU was found");
++        }
+         return nullptr;
+     }
+ 
+     WHISPER_LOG_INFO("%s: using %s backend\n", __func__, ggml_backend_dev_name(dev));
+     ggml_backend_t result = ggml_backend_dev_init(dev, nullptr);
+     if (!result) {
++        if (required) {
++            throw std::runtime_error("WHISPER_REQUIRE_GPU is set, and the GPU did not start");
++        }
+         WHISPER_LOG_ERROR("%s: failed to initialize %s backend\n", __func__, ggml_backend_dev_name(dev));
+     }
+ 

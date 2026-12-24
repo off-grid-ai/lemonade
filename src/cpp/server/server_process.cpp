@@ -1,7 +1,9 @@
 #include "lemon/server_process.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <filesystem>
 #include <map>
 #include <set>
@@ -14,6 +16,10 @@
 #include "lemon/utils/container_manager.h"
 
 #include <lemon/utils/aixlog.hpp>
+
+#ifndef _WIN32
+#include <dlfcn.h>
+#endif
 
 namespace fs = std::filesystem;
 
@@ -85,7 +91,86 @@ bool ServerProcess::running() const {
     return has_handle(handle_) && ProcessManager::is_running(handle_);
 }
 
+struct NativeProcess::InApp {
+    int port = 0;
+    std::vector<std::string> args;
+    std::vector<char*> argv;
+    std::atomic<bool> ended{false};
+    std::atomic<int> exit_code{-1};
+    bool (*stop)(int) = nullptr;
+    std::thread thread;
+};
+
+NativeProcess::~NativeProcess() {
+    NativeProcess::stop();
+}
+
+bool NativeProcess::running() const {
+    return in_app_ ? !in_app_->ended : ServerProcess::running();
+}
+
+void NativeProcess::stop() {
+    if (!in_app_) {
+        ServerProcess::stop();
+        return;
+    }
+    const auto engine = std::move(in_app_);
+    in_app_ = nullptr;
+    if (engine->ended) {
+        LOG(ERROR, "NativeProcess") << engine->args.front() << " (in this app) had ended with code "
+                                    << engine->exit_code << std::endl;
+    } else {
+        LOG(INFO, "NativeProcess") << "Stopping " << engine->args.front() << " (in this app, port "
+                                   << engine->port << ")" << std::endl;
+    }
+    // A thread cannot be killed: ask until it ends. An engine that is still
+    // loading has nothing to stop yet, and one at work finishes that job first.
+    while (!engine->ended) {
+        engine->stop(engine->port);
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    engine->thread.join();
+}
+
 std::string NativeProcess::start(const ServerCommand& command) {
+#ifndef _WIN32
+    if (const char* in_app = std::getenv("LEMONADE_ENGINES_IN_APP"); in_app && *in_app == '1') {
+        // The library stays loaded for the next start.
+        void* library = dlopen(command.program.c_str(), RTLD_NOW | RTLD_LOCAL);
+        if (!library) {
+            throw std::runtime_error(std::string("Failed to load engine: ") + dlerror());
+        }
+        const auto run = reinterpret_cast<int (*)(int, char**)>(dlsym(library, "main"));
+        const auto stop = reinterpret_cast<bool (*)(int)>(dlsym(library, "ogai_engine_stop"));
+        if (!run || !stop) {
+            throw std::runtime_error(command.program + " cannot run inside an app");
+        }
+        setenv("OGAI_ENGINE_IN_APP", "1", 1);
+        for (const auto& [key, value] : command.env) {
+            setenv(key.c_str(), value.c_str(), 1);
+        }
+        auto engine = std::make_shared<InApp>();
+        engine->port = command.port;
+        engine->stop = stop;
+        engine->args = {command.program};
+        engine->args.insert(engine->args.end(), command.args.begin(), command.args.end());
+        for (auto& arg : engine->args) engine->argv.push_back(arg.data());
+        engine->argv.push_back(nullptr);
+        command_line_ = engine->args;
+        engine->thread = std::thread([run, raw = engine.get()] {
+            try {
+                raw->exit_code = run(static_cast<int>(raw->args.size()), raw->argv.data());
+            } catch (const std::exception& e) {
+                LOG(ERROR, "NativeProcess") << raw->args.front() << ": " << e.what() << std::endl;
+            }
+            raw->ended = true;
+        });
+        in_app_ = std::move(engine);
+        LOG(INFO, "NativeProcess") << "Started " << command.program << " (in this app, port "
+                                   << command.port << ")" << std::endl;
+        return "127.0.0.1";
+    }
+#endif
     std::vector<std::string> command_line = {command.program};
     command_line.insert(command_line.end(), command.args.begin(), command.args.end());
     spawn(std::move(command_line), working_dir_, command.env);
