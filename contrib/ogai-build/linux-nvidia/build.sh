@@ -17,4 +17,8 @@ nice -n 10 docker run --rm --memory=12g --memory-swap=12g --oom-score-adj=1000 -
   pack sd '$P/out/sd/bin/sd-server $P/out/sd/bin/sd-cli' '$P/out/sd/bin/*.so*'
 " 2>&1 | grep -vE "^(CUDA|Container|All rights|This container|By pulling|https|A copy|WARNING|   |=|$)"
 rc=${PIPESTATUS[0]}; [ $rc = 0 ] || { echo "build FAILED rc=$rc"; exit 1; }
+# one shared copy of the core instead of three
+cd $P/out; rm -rf shared; mkdir -p shared/bin/core-cuda; cp -a engine/bin/*-cuda shared/bin/; mv shared/bin/llama-cuda/{libggml*,libgomp.so.1} shared/bin/core-cuda/
+rm shared/bin/{sd,whisper}-cuda/{libggml*,libgomp.so.1}
+docker run --rm -u "$(id -u):$(id -g)" -v $P/out/shared/bin:/e ogai-noble-cuda bash -c 'for f in /e/*/*; do [ -L $f ] || [ "${f##*/}" = libgomp.so.1 ] || patchelf --set-rpath "\$ORIGIN:\$ORIGIN/../core-cuda:\$ORIGIN/../cuda-runtime" $f || exit 1; done' > /dev/null || exit 1
 exec bash $P/clean-check.sh
