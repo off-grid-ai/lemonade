@@ -36,7 +36,8 @@ inline const BackendDescriptor descriptor = {
          {{"nvidia_gpu", {"sm_75", "sm_80", "sm_86", "sm_89", "sm_90", "sm_100", "sm_120", "sm_121"}}}, "NVIDIA GPUs (Turing or newer)**"},
         {"rocm", BackendTier::Core, BackendFormat::Native, {"windows", "linux"},
          {{"amd_gpu", {"gfx1150", "gfx1151", "gfx110X", "gfx120X"}}}, "Supported AMD ROCm iGPU/dGPU families*"},
-        {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}}, "x86_64 CPU"},
+        {"opencl", BackendTier::Core, BackendFormat::Native, {"linux"}, {{"cpu", {"arm64"}}}, "Adreno GPUs (Android)"},
+        {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64", "arm64"}}}, "x86_64 CPU; ARM64 CPU (Android)"},
     },
     /*about*/ {
         {"npu", {"whisper.cpp with its encoder offloaded to the Ryzen AI NPU.",
@@ -49,6 +50,8 @@ inline const BackendDescriptor descriptor = {
                   "ggml-org", "off-grid-ai", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
         {"rocm", {"whisper.cpp specialized for AMD GPUs, built against ROCm from TheRock.",
                   "ggml-org", "lemonade-sdk", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
+        {"opencl", {"whisper.cpp on Adreno phone GPUs through OpenCL.",
+                    "ggml-org", "off-grid-ai", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
         {"cpu", {"whisper.cpp on the CPU alone.",
                  "ggml-org", "lemonade-sdk", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
     },
@@ -63,8 +66,8 @@ inline const BackendDescriptor descriptor = {
     /*version_policy*/  VersionPolicy::Exact,
     /*self_manages_downloads*/ false,
     /*takes_args*/      true,
-    /*arg_variants*/    {"cpu", "npu", "vulkan", "cuda", "rocm"},
-    /*bin_variants*/    {"cpu", "npu", "vulkan", "cuda"},
+    /*arg_variants*/    {"cpu", "npu", "vulkan", "cuda", "rocm", "opencl"},
+    /*bin_variants*/    {"cpu", "npu", "vulkan", "cuda", "opencl"},
     /*config_extra*/    nlohmann::json::object(),
 };
 

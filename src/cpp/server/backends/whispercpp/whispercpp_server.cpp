@@ -125,6 +125,8 @@ InstallParams WhisperServer::get_install_params(const std::string& backend, cons
 #endif
     } else if (backend == "cuda") {
         throw std::runtime_error("CUDA whisper.cpp has no download yet: set whispercpp.cuda_bin to a whisper-server built with CUDA");
+    } else if (backend == "opencl") {
+        throw std::runtime_error("OpenCL whisper.cpp has no download yet: set whispercpp.opencl_bin to a whisper-server built with OpenCL");
     } else if (backend == "metal") {
         params.filename = "whisper-" + version + "-darwin-metal-arm64.tar.gz";
     } else {
@@ -194,7 +196,7 @@ void WhisperServer::load(const std::string& model_name,
     if (whispercpp_backend == "npu") {
         device_type_ = DEVICE_NPU;
     } else if ((whispercpp_backend == "vulkan" || whispercpp_backend == "cuda" || whispercpp_backend == "rocm" ||
-                whispercpp_backend == "metal") && !no_gpu) {
+                whispercpp_backend == "metal" || whispercpp_backend == "opencl") && !no_gpu) {
         device_type_ = DEVICE_GPU;
     } else {
         device_type_ = DEVICE_CPU;

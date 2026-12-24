@@ -45,6 +45,8 @@
     "cpu_bin": "builtin"
   },
   "llamacpp": {
+    "opencl_args": "",
+    "opencl_bin": "builtin",
     "args": "",
     "backend": "auto",
     "cpu_args": "",
@@ -97,6 +99,8 @@
     "server_bin": "builtin"
   },
   "sdcpp": {
+    "opencl_args": "",
+    "opencl_bin": "builtin",
     "args": "",
     "backend": "auto",
     "cfg_scale": 7.0,
@@ -189,6 +193,8 @@
   },
   "websocket_port": "auto",
   "whispercpp": {
+    "opencl_args": "",
+    "opencl_bin": "builtin",
     "args": "",
     "backend": "auto",
     "cpu_args": "",

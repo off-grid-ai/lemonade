@@ -15,7 +15,11 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/ioctl.h>
+#ifdef __ANDROID__
+#include <drm/drm.h>
+#else
 #include <libdrm/drm.h>
+#endif
 #include <lemon/amdxdna_accel.h>
 
 namespace fs = std::filesystem;

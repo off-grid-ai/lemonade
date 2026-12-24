@@ -49,7 +49,8 @@ inline const BackendDescriptor descriptor = {
         {"vulkan", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}, {"amd_gpu", {}}, {"nvidia_gpu", {}}}, "Vulkan-capable GPUs"},
         {"rocm", BackendTier::Core, BackendFormat::Native, {"windows", "linux"},
          {{"amd_gpu", {"gfx1150", "gfx1151", "gfx1152", "gfx103X", "gfx110X", "gfx120X"}}}, "Supported AMD ROCm iGPU/dGPU families*"},
-        {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}}, "x86_64 CPU"},
+        {"opencl", BackendTier::Core, BackendFormat::Native, {"linux"}, {{"cpu", {"arm64"}}}, "Adreno GPUs (Android)"},
+        {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64", "arm64"}}}, "x86_64 CPU; ARM64 CPU (Android)"},
     },
     /*about*/ {
         {"metal", {"stable-diffusion.cpp image generation accelerated by Metal on Apple Silicon GPUs.",
@@ -60,6 +61,8 @@ inline const BackendDescriptor descriptor = {
                     "leejet", "lemonade-sdk", "MIT", "https://github.com/leejet/stable-diffusion.cpp"}},
         {"rocm", {"stable-diffusion.cpp specialized for AMD GPUs, built against ROCm from TheRock.",
                   "leejet", "lemonade-sdk", "MIT", "https://github.com/leejet/stable-diffusion.cpp"}},
+        {"opencl", {"stable-diffusion.cpp on Adreno phone GPUs through OpenCL.",
+                    "leejet", "off-grid-ai", "MIT", "https://github.com/leejet/stable-diffusion.cpp"}},
         {"cpu", {"stable-diffusion.cpp on the CPU alone.",
                  "leejet", "lemonade-sdk", "MIT", "https://github.com/leejet/stable-diffusion.cpp"}},
     },
@@ -74,8 +77,8 @@ inline const BackendDescriptor descriptor = {
     /*version_policy*/  VersionPolicy::Exact,
     /*self_manages_downloads*/ false,
     /*takes_args*/      true,
-    /*arg_variants*/    {"cpu", "rocm", "vulkan", "cuda"},
-    /*bin_variants*/    {"cpu", "rocm", "vulkan", "cuda"},
+    /*arg_variants*/    {"cpu", "rocm", "vulkan", "cuda", "opencl"},
+    /*bin_variants*/    {"cpu", "rocm", "vulkan", "cuda", "opencl"},
     /*config_extra*/    {{"steps", 20}, {"cfg_scale", 7.0}, {"width", 512}, {"height", 512}},
 };
 

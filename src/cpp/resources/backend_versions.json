@@ -555,6 +555,7 @@
     }
   },
   "llamacpp": {
+    "opencl": "b13548",
     "vulkan": "b13548",
     "rocm-stable": "b13546",
     "rocm-nightly": "b1413",
@@ -568,6 +569,7 @@
     "hrx": "hrx-b129"
   },
   "whispercpp": {
+    "opencl": "v1.8.4",
     "cpu": "v1.8.4",
     "cuda": "v1.8.4",
     "vulkan": "v1.8.4",
@@ -576,6 +578,7 @@
     "metal": "v1.8.4"
   },
   "sd-cpp": {
+    "opencl": "master-1106-b115a63",
     "cpu": "master-1106-b115a63",
     "rocm-stable": "master-1117-5519d71",
     "vulkan": "master-1106-b115a63",

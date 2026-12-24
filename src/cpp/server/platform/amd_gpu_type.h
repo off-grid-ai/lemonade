@@ -1,6 +1,6 @@
 #pragma once
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -56,5 +56,16 @@ inline bool is_amd_apu(const std::filesystem::path& card_path,
         !fs::exists(card_path / "device" / "board_info", ec);
 }
 
+} // namespace lemon::gpu_metrics_detail
+#elif defined(__ANDROID__)
+#include <filesystem>
+#include <string>
+
+namespace lemon::gpu_metrics_detail {
+// Phones have no AMD GPU and no libdrm_amdgpu.
+inline bool is_amd_apu(const std::filesystem::path&, std::string* = nullptr, bool = false, bool* confirmed = nullptr) {
+    if (confirmed) *confirmed = false;
+    return false;
+}
 } // namespace lemon::gpu_metrics_detail
 #endif

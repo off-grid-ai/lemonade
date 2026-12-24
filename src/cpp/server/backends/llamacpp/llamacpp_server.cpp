@@ -288,6 +288,8 @@ InstallParams LlamaCppServer::get_install_params(const std::string& backend, con
 #else
         throw std::runtime_error("CUDA llamacpp is currently supported on Windows and Linux only");
 #endif
+    } else if (resolved_backend == "opencl") {
+        throw std::runtime_error("OpenCL llama.cpp has no download yet: set llamacpp.opencl_bin to a llama-server built with OpenCL");
     } else if (resolved_backend == "metal") {
         params.repo = "ggml-org/llama.cpp";
 #ifdef __APPLE__
@@ -553,6 +555,9 @@ void LlamaCppServer::load(const std::string& model_name,
     } else if (!llamacpp_device.empty() && !resolve_rocm_pci) {
         BackendUtils::validate_device_backend_match(device_api(llamacpp_backend), llamacpp_device);
         push_arg(args, reserved_flags, "--device", llamacpp_device);
+    } else if (llamacpp_backend == "opencl") {
+        // Name the GPU so llama-server fails when it is missing instead of quietly running on the CPU.
+        push_arg(args, reserved_flags, "--device", "GPUOpenCL");
     }
     push_reserved(reserved_flags, "--device", std::vector<std::string>{"-dev"});
 

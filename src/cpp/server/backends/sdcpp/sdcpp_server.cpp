@@ -265,6 +265,10 @@ InstallParams SDServer::get_install_params(const std::string& backend, const std
         }
     }
 
+    if (resolved_backend == "opencl") {
+        throw std::runtime_error("OpenCL sd.cpp has no download yet: set sdcpp.opencl_bin to an sd-server built with OpenCL");
+    }
+
     if (resolved_backend == "metal") {
 #if defined(__APPLE__)
         params.filename = "sd-" + short_version + "-bin-Darwin-macOS-*-arm64.zip";
@@ -355,7 +359,7 @@ void SDServer::load(const std::string& model_name,
 
     // Update device type based on the actual backend selected.
     // The descriptor defaults sd-cpp to CPU; rocm/vulkan/metal/cuda variants are GPU backends.
-    if (backend == "rocm" || backend == "vulkan" || backend == "metal" || backend == "cuda") {
+    if (backend == "rocm" || backend == "vulkan" || backend == "metal" || backend == "cuda" || backend == "opencl") {
         device_type_ = DEVICE_GPU;
     } else {
         device_type_ = DEVICE_CPU;
@@ -505,6 +509,10 @@ void SDServer::load(const std::string& model_name,
         args.push_back("--backend");
         args.push_back(device);
         LOG(INFO, "SDServer") << "Selecting " << device << " via --backend" << std::endl;
+    } else if (resolved_backend == "opencl" && user_flags.count("--backend") == 0) {
+        // Name the GPU so sd-server fails when it is missing instead of quietly running on the CPU.
+        args.push_back("--backend");
+        args.push_back("GPUOpenCL");
     } else if (is_cuda_backend(resolved_backend)) {
         BackendUtils::apply_accelerator_device_env_vars(env_vars, "SDServer",
                                                         resolved_backend, selected_device,

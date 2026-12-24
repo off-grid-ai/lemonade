@@ -54,8 +54,10 @@
 #include <cerrno>
 #include <dlfcn.h>
 #include <fcntl.h>
+#ifndef __ANDROID__
 #include <libdrm/amdgpu.h>
 #include <libdrm/amdgpu_drm.h>
+#endif
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include "lemon/amdxdna_accel.h"
@@ -183,6 +185,10 @@ std::string to_lower_copy(std::string value) {
 }
 
 std::string query_amdgpu_marketing_name(const std::string& drm_render_minor) {
+#ifdef __ANDROID__
+    (void)drm_render_minor;
+    return "";
+#else
     const fs::path node = fs::path("/dev/dri") / ("renderD" + drm_render_minor);
     const int fd = open(node.c_str(), O_RDWR | O_CLOEXEC);
     if (fd < 0) {
@@ -205,6 +211,7 @@ std::string query_amdgpu_marketing_name(const std::string& drm_render_minor) {
     close(fd);
 
     return name;
+#endif
 }
 
 bool is_dxg_rocm_environment() {
@@ -4521,6 +4528,20 @@ double SystemInfo::get_global_vram_usage_pct() {
     };
 
     double highest_ratio = -1.0;
+
+#ifdef __ANDROID__
+    // The GPU has no memory of its own, so models press on system memory.
+    {
+        std::ifstream meminfo("/proc/meminfo");
+        std::string key, unit;
+        uint64_t kb = 0, total = 0, available = 0;
+        while (meminfo >> key >> kb && std::getline(meminfo, unit)) {
+            if (key == "MemTotal:") total = kb;
+            if (key == "MemAvailable:") available = kb;
+        }
+        if (total > 0) return 1.0 - static_cast<double>(available) / static_cast<double>(total);
+    }
+#endif
 
     if (!find_executable_in_path("nvidia-smi").empty()) {
         std::string output;
