@@ -25,6 +25,15 @@ inline std::vector<utils::MultipartField> build_multipart_fields(
     fmt_field.data = params.value("response_format", "json");
     fields.push_back(std::move(fmt_field));
 
+    // Plain text carries no timestamps, and whisper words it better when it does not have to place them.
+    const std::string format = params.value("response_format", "json");
+    if (format == "json" || format == "text") {
+        utils::MultipartField no_timestamps_field;
+        no_timestamps_field.name = "no_timestamps";
+        no_timestamps_field.data = "true";
+        fields.push_back(std::move(no_timestamps_field));
+    }
+
     utils::MultipartField temp_field;
     temp_field.name = "temperature";
     temp_field.data = params.contains("temperature")

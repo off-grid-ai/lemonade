@@ -64,6 +64,8 @@ static void omitted_language_defaults_to_auto(const MultipartField& audio_field,
           field_equals(fields, "response_format", "json"));
     check((prefix + "keeps temperature default").c_str(),
           field_equals(fields, "temperature", "0.0"));
+    check((prefix + "asks for no timestamps in plain text").c_str(),
+          field_equals(fields, "no_timestamps", "true"));
 }
 
 static void explicit_parameters_are_preserved(const MultipartField& audio_field,
@@ -84,6 +86,8 @@ static void explicit_parameters_are_preserved(const MultipartField& audio_field,
           field_equals(fields, "prompt", "Noch einmal"));
     check((prefix + "preserve response format").c_str(),
           field_equals(fields, "response_format", "verbose_json"));
+    check((prefix + "keep timestamps").c_str(),
+          field_count(fields, "no_timestamps") == 0);
     check((prefix + "preserve temperature").c_str(),
           field_equals(fields, "temperature", std::to_string(0.25)));
     check((prefix + "preserve translation flag").c_str(),
