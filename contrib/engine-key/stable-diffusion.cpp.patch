@@ -39,3 +39,42 @@ index 040adbe..12882e3 100644
  
      const bool unix_socket      = is_unix_socket_path(svr_params.listen_ip);
      const std::string bind_host = unix_socket ? unix_socket_bind_path(svr_params.listen_ip) : svr_params.listen_ip;
+diff --git a/examples/server/routes_openai.cpp b/examples/server/routes_openai.cpp
+index 9754f46..a291edd 100644
+--- a/examples/server/routes_openai.cpp
++++ b/examples/server/routes_openai.cpp
+@@ -2,21 +2,26 @@
+ 
+ #include <algorithm>
+ #include <ctime>
+-#include <regex>
+ 
+ #include "common/common.h"
+ #include "common/media_io.h"
+ #include "common/resource_owners.hpp"
+ 
+ static std::string extract_and_remove_sd_cpp_extra_args(std::string& text) {
+-    std::regex re("<sd_cpp_extra_args>(.*?)</sd_cpp_extra_args>");
+-    std::smatch match;
+-
+-    std::string extracted;
+-    if (std::regex_search(text, match, re)) {
+-        extracted = match[1].str();
+-        text      = std::regex_replace(text, re, "");
++    // Not a regex: std::regex recurses per character and overflows the stack on an embedded image.
++    static const std::string open_tag  = "<sd_cpp_extra_args>";
++    static const std::string close_tag = "</sd_cpp_extra_args>";
++    const size_t begin                 = text.find(open_tag);
++    if (begin == std::string::npos) {
++        return "";
++    }
++    const size_t inner = begin + open_tag.size();
++    const size_t end   = text.find(close_tag, inner);
++    if (end == std::string::npos) {
++        return "";
+     }
++    std::string extracted = text.substr(inner, end - inner);
++    text.erase(begin, end + close_tag.size() - begin);
+     return extracted;
+ }
+ 

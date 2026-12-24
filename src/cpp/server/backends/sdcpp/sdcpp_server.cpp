@@ -680,6 +680,14 @@ json SDServer::image_generations(const json& request) {
     }
 
     json extra_args = build_extra_args(request);
+    // A picture to start from (base64), and how far the result may move away from it.
+    if (request.contains("init_image") && request["init_image"].is_string()) {
+        extra_args["init_image"] = request["init_image"];
+        if (request.contains("strength") && request["strength"].is_number()) {
+            extra_args["strength"] = request["strength"];
+        }
+        sd_request.erase("init_image");
+    }
 
     std::string prompt = sd_request.value("prompt", "");
     prompt += " <sd_cpp_extra_args>" + extra_args.dump() + "</sd_cpp_extra_args>";
