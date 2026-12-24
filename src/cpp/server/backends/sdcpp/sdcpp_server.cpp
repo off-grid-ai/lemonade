@@ -524,6 +524,12 @@ void SDServer::load(const std::string& model_name,
         throw std::invalid_argument("Device '" + selected_device +
                                     "' is incompatible with sd.cpp backend '" + resolved_backend + "'");
     }
+    // "gpu" picks the same GPU as the default does, but fails when there is none instead of quietly using the CPU.
+    if (device_type_ == DEVICE_GPU && user_flags.count("--backend") == 0 &&
+        std::find(args.begin(), args.end(), "--backend") == args.end()) {
+        args.push_back("--backend");
+        args.push_back("gpu");
+    }
 
     ServerCommand command;
     command.program = process_exe_path;
