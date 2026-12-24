@@ -591,6 +591,12 @@ json SDServer::build_extra_args(const json& request, bool include_flow_shift) co
     std::string sample_method = resolve_string("sample_method", option_string("sampling_method"));
     if (!sample_method.empty()) sample_params["sample_method"] = sample_method;
 
+    // scheduler -> sample_params.scheduler; negative_prompt stays top-level in from_json_str.
+    std::string scheduler = resolve_string("scheduler", "");
+    if (!scheduler.empty()) sample_params["scheduler"] = scheduler;
+    std::string negative_prompt = resolve_string("negative_prompt", "");
+    if (!negative_prompt.empty()) extra_args["negative_prompt"] = negative_prompt;
+
     // flow_shift -> sample_params.flow_shift
     // Like cfg_scale, 0.0 is a real value here; omit when unset or unusable.
     if (include_flow_shift) {
