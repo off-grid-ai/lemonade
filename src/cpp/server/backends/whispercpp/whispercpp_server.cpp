@@ -285,6 +285,11 @@ void WhisperServer::load(const std::string& model_name,
     }
 #endif
 
+    // Our whisper.cpp then stops when the GPU is missing (contrib/engine-key); other builds ignore it.
+    if (device_type_ == DEVICE_GPU) {
+        env_vars.push_back({"WHISPER_REQUIRE_GPU", "1"});
+    }
+
     ServerCommand command;
     command.program = exe_path;
     command.args = std::move(args);
