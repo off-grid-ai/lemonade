@@ -9,7 +9,7 @@ cfg = json.load(open(S + ('/lemon/config/config.json' if gpu == 'vulkan' else '/
 cfg.update(port=port, websocket_port=port + 1)
 for part, exe in (('llamacpp', 'llama'), ('sdcpp', 'sd'), ('whispercpp', 'whisper')):
     for k in cfg[part]:
-        if k.endswith('_bin'): cfg[part][k] = f'{core}/{exe}-cuda/{exe}-server'
+        if k.endswith('_bin'): cfg[part][k] = f"{core}/{exe}{'-cuda' if gpu == 'cuda' else ''}/{exe}-server"
 json.dump(cfg, open(W + '/config/config.json', 'w'), indent=2); shutil.copy(S + '/lemon/config/user_models.json', W + '/config/')
 env = {**os.environ, 'LEMONADE_API_KEY': key, 'LLAMA_API_KEY': key, 'GGML_VK_VISIBLE_DEVICES': '0', '__GL_SHADER_DISK_CACHE_SIZE': '4294967296', '__GL_SHADER_DISK_CACHE_PATH': S + '/glcache'}
 env.pop("LD_LIBRARY_PATH", None)

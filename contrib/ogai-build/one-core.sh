@@ -5,6 +5,8 @@ set -e
 R=${OGAI_HOME:?folder that holds the source trees}; L_SRC=${ENGINE_SRC:-$R/fork-ogai}; O=${ONE_CORE_OUT:-$R/one-core}; P=$O/prefix; J="nice -n 10 taskset -c ${CPUS:-0-7}"; mkdir -p $O
 # ONE_CORE_GPU=cuda builds the same core on CUDA instead of Vulkan (CUDA_HOME: the toolkit).
 GPU="-DGGML_VULKAN=ON"
+# ONE_CORE_DL=1: each chip in its own file, one per processor type, picked at start (runs on processors without AVX2 too).
+[ -z "${ONE_CORE_DL:-}" ] || GPU="$GPU -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON"
 if [ "$(uname)" = Darwin ]; then J="nice -n 10 arch -arm64"; GPU="-DGGML_METAL=ON -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0"; fi
 if [ "${ONE_CORE_GPU:-vulkan}" = cuda ]; then
   C=${CUDA_HOME:-/usr/local/cuda}; export PATH=$C/bin:$PATH LIBRARY_PATH=$C/lib:$C/lib/stubs

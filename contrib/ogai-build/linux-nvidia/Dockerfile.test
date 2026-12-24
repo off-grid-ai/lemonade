@@ -1,2 +1,2 @@
 FROM ubuntu:24.04
-RUN apt-get update && apt-get install -y --no-install-recommends python3 curl ffmpeg && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends python3 curl libvulkan1 vulkan-tools libx11-6 libxext6 libegl1 libgl1 && rm -rf /var/lib/apt/lists/*
