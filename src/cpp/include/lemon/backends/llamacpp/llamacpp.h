@@ -72,7 +72,7 @@ inline const BackendDescriptor descriptor = {
                      "Halo Box (halo-box)", "Donato Capitella (kyuz0)", "MIT",
                      "https://github.com/halo-box/strix-llama.cpp"}},
     },
-    /*supported_modes*/ {"chat", "embeddings", "reranking", "classification"},
+    /*supported_modes*/ {"chat", "embeddings", "reranking", "classification", "tts"},
     /*required_checkpoints*/ {"main"},
     /*optional_checkpoints*/ {"mmproj", "draft", "lora", "rulehead"},
     /*default_capabilities*/ {},

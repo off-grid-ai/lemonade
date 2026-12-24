@@ -17,7 +17,7 @@ namespace backends {
 
 class LlamaCppServer : public WrappedServer, public IEmbeddingsServer, public IRerankingServer,
                        public IClassificationServer, public ISystemOneServer,
-                       public ISlotsServer, public ITokenizerServer {
+                       public ISlotsServer, public ITokenizerServer, public ITextToSpeechServer {
 public:
     static InstallParams get_install_params(const std::string& backend, const std::string& version);
 
@@ -60,6 +60,10 @@ public:
 
     // ITokenizerServer implementation
     json tokenize(const json& request) override;
+
+    // ITextToSpeechServer implementation: llama-server speaks with a TTS GGUF and its mmproj.
+    void audio_speech(const json& request, httplib::DataSink& sink) override;
+    std::vector<std::string> supported_audio_formats() const override { return {"wav", "pcm"}; }
 
 private:
     // Checks that llama-server started `requests` slots of `ctx_size` tokens

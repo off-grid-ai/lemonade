@@ -960,6 +960,13 @@ json LlamaCppServer::reranking(const json& request) {
     return forward_request("/v1/rerank", request);
 }
 
+void LlamaCppServer::audio_speech(const json& request, httplib::DataSink& sink) {
+    json tts_request = request;
+    // Lemonade also accepts "stream"; llama-server reads only stream_format here.
+    if (request.value("stream", false)) tts_request["stream_format"] = "audio";
+    forward_streaming_request("/v1/audio/speech", tts_request.dump(), sink, false);
+}
+
 json LlamaCppServer::unsupported_decision_request(const std::string& operation) const {
     return ErrorResponse::from_exception(UnsupportedOperationException(
         operation, "llama.cpp model '" + get_model_name() +
