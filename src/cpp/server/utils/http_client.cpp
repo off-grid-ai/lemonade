@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <lemon/utils/http_client.h>
 #include <lemon/utils/path_utils.h>
 #include <lemon/utils/safe_fs.h>
@@ -28,6 +29,15 @@ namespace lemon {
 namespace utils {
 
 std::atomic<bool> g_download_cancelled{false};
+
+// The engines on this machine ask for LLAMA_API_KEY when it is set: they inherit it, and it goes with every request
+// to them, so no other program can use an engine around this server.
+static void apply_engine_key(CURL* curl, const std::string& url) {
+    const char* key = std::getenv("LLAMA_API_KEY");
+    if (key == nullptr || *key == '\0' || url.rfind("http://127.0.0.1:", 0) != 0) return;
+    curl_easy_setopt(curl, CURLOPT_HTTPAUTH, CURLAUTH_BEARER);
+    curl_easy_setopt(curl, CURLOPT_XOAUTH2_BEARER, key);
+}
 
 std::atomic<int64_t> HttpClient::download_rate_limit_bytes_per_second_{0};
 std::atomic<long> HttpClient::inference_io_idle_timeout_seconds_{
@@ -732,6 +742,7 @@ HttpResponse perform_request(const std::string& url,
     body.max_bytes = max_body_bytes;
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    apply_engine_key(curl, url);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, bounded_write_callback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &body);
     curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, response_header_callback);
@@ -819,6 +830,7 @@ HttpResponse HttpClient::post(const std::string& url,
     std::string response_body;
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    apply_engine_key(curl, url);
     curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body.data());
     curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(body.size()));
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);
@@ -918,6 +930,7 @@ HttpResponse HttpClient::post_multipart(const std::string& url,
     }
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    apply_engine_key(curl, url);
     curl_easy_setopt(curl, CURLOPT_MIMEPOST, mime);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_body);
@@ -1036,6 +1049,7 @@ HttpResponse HttpClient::post_stream(const std::string& url,
     callback_data.on_status = &on_status;
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    apply_engine_key(curl, url);
     curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body.data());
     curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(body.size()));
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, stream_write_callback);
@@ -1837,6 +1851,7 @@ bool HttpClient::is_reachable(const std::string& url,
     char error_buffer[CURL_ERROR_SIZE] = {};
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    apply_engine_key(curl, url);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, timeout_seconds);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "lemon.cpp/1.0");
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);

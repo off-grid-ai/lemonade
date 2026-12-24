@@ -364,6 +364,7 @@ void append_backend_metrics(PrometheusBuilder& metrics,
         httplib::Client backend_client(backend_host, backend_port);
         backend_client.set_connection_timeout(1);
         backend_client.set_read_timeout(1);
+        if (const char* key = std::getenv("LLAMA_API_KEY")) backend_client.set_bearer_token_auth(key);
         if (auto backend_res = backend_client.Get("/metrics")) {
             if (backend_res->status == 200) {
                 std::istringstream backend_metrics(backend_res->body);

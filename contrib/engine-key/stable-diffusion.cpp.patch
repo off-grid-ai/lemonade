@@ -1,0 +1,21 @@
+diff --git a/examples/server/main.cpp b/examples/server/main.cpp
+index 040adbe..b22c622 100644
+--- a/examples/server/main.cpp
++++ b/examples/server/main.cpp
+@@ -363,6 +363,16 @@ int main(int argc, const char** argv) {
+     std::thread download_worker(download_job_worker, std::ref(runtime));
+ 
+     SDHttpServer svr(svr_params);
++    // With LLAMA_API_KEY set (the name llama-server reads), every request needs that key.
++    if (const char* key = std::getenv("LLAMA_API_KEY"); key != nullptr && *key != '\0') {
++        svr.set_pre_routing_handler([bearer = std::string("Bearer ") + key](const httplib::Request& req, httplib::Response& res) {
++            if (req.get_header_value("Authorization") == bearer) {
++                return httplib::Server::HandlerResponse::Unhandled;
++            }
++            res.status = 401;
++            return httplib::Server::HandlerResponse::Handled;
++        });
++    }
+ 
+     std::string index_html;
+ #ifdef HAVE_INDEX_HTML
