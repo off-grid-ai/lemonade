@@ -24,6 +24,31 @@ std::string public_source(const ModelInfo& info) {
         : info.source;
 }
 
+// What a model takes and gives, in OpenRouter's words, so a client written for OpenRouter sorts these models as well.
+// Empty for the types OpenRouter has no word for.
+json modalities_of(const ModelInfo& info) {
+    const ModelType type = get_model_type_from_labels(info.labels);
+    json inputs = json::array({type == ModelType::TRANSCRIPTION ? "audio" : "text"});
+    if ((type == ModelType::LLM && has_label(info.labels, "vision")) ||
+        (type == ModelType::IMAGE && has_label(info.labels, "edit"))) {
+        inputs.push_back("image");
+    }
+    const char* output = nullptr;
+    switch (type) {
+        case ModelType::LLM: output = "text"; break;
+        case ModelType::EMBEDDING: output = "embeddings"; break;
+        case ModelType::RERANKING: output = "rerank"; break;
+        case ModelType::TRANSCRIPTION: output = "transcription"; break;
+        case ModelType::IMAGE: output = "image"; break;
+        case ModelType::TTS: output = "speech"; break;
+        case ModelType::AUDIO_GENERATION: output = "audio"; break;
+        case ModelType::VIDEO: output = "video"; break;
+        case ModelType::CLASSIFICATION:
+        case ModelType::MESH: return nullptr;
+    }
+    return {{"input_modalities", inputs}, {"output_modalities", json::array({output})}};
+}
+
 } // namespace
 
 ModelJson::ModelJson(ModelManager* model_manager, Router* router)
@@ -81,6 +106,10 @@ json ModelJson::to_json(const std::string& model_id, const ModelInfo& info, int 
         {"components", public_components},
         {"recipe_options", info.recipe_options.to_json()},
     };
+
+    if (json modalities = modalities_of(info); !modalities.is_null()) {
+        model_json["architecture"] = std::move(modalities);
+    }
 
     if (const auto supported = backends::ops_for(info.recipe)->model_backends(info)) {
         model_json["supported_backends"] = *supported;
@@ -215,6 +244,11 @@ nlohmann::ordered_json ModelJson::schema() {
             "suggested": {"type": "boolean", "description": "Whether the model is recommended for general use."},
             "user_registered": {"type": "boolean", "description": "Whether the model is a user registration, even when its public ID has no `user.` prefix."},
             "labels": {"type": "array", "items": {"type": "string"}, "description": "The model's capabilities and characteristics; see [Model Labels](./openai.md#model-labels)."},
+            "architecture": {"type": "object", "description": "What the model takes and gives, as OpenRouter names it; omitted for classifiers and 3D models.",
+                "properties": {
+                    "input_modalities": {"type": "array", "items": {"type": "string"}, "description": "`text`, `image` or `audio`."},
+                    "output_modalities": {"type": "array", "items": {"type": "string"}, "description": "`text`, `image`, `video`, `transcription`, `speech`, `audio`, `embeddings` or `rerank`."}
+                }},
             "components": {"type": "array", "items": {"type": "string"}, "description": "The names of a collection's component models, in order; empty for other models."},
             "models": {"type": "array", "items": {"type": "object"},
                        "description": "Omni collections only: each component's full model object, in the order of `components`, so an exported collection can be imported elsewhere through [`/v1/pull`](./lemonade.md#post-v1pull)."},
