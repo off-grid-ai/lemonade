@@ -711,6 +711,38 @@ json WrappedServer::read_context_metadata(const std::string& endpoint) const {
     return json();
 }
 
+json WrappedServer::update_ran_on() {
+    const std::string recipe = get_recipe_options().get_recipe();
+    if (recipe != "llamacpp" && recipe != "sd-cpp" && recipe != "whispercpp") return json();
+    const json total = read_context_metadata("/ran_on");
+    if (!total.is_object()) return json();
+
+    std::lock_guard<std::mutex> lock(ran_on_mutex_);
+    json ops = json::object();
+    std::string main_device;
+    uint64_t most = 0;
+    for (const auto& [device, entry] : total.items()) {
+        const uint64_t now = entry.value("ops", uint64_t{0});
+        const uint64_t before = ran_on_total_.contains(device)
+            ? ran_on_total_[device].value("ops", uint64_t{0}) : 0;
+        if (now <= before) continue;
+        ops[device] = now - before;
+        if (now - before > most) {
+            most = now - before;
+            main_device = device;
+        }
+    }
+    ran_on_total_ = total;
+    // Requests that overlap share one count; the later of them keeps the last answer.
+    if (!main_device.empty()) {
+        ran_on_ = {{"device", main_device},
+                   {"type", total[main_device].value("type", "")},
+                   {"name", total[main_device].value("description", "")},
+                   {"ops", ops}};
+    }
+    return ran_on_;
+}
+
 json WrappedServer::forward_get_request(const std::string& endpoint, long timeout_seconds) {
     if (!is_backend_alive()) {
         if (was_watchdog_triggered() || has_backend_process_exited()) {

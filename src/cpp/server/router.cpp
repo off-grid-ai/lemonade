@@ -1748,6 +1748,7 @@ json Router::get_all_loaded_models() const {
         model_info["recipe_options"] = recipe_options.to_json();
         const auto reasoning_efforts = server->get_reasoning_effort_levels();
         if (!reasoning_efforts.empty()) model_info["reasoning_effort_levels"] = reasoning_efforts;
+        if (const json ran_on = server->ran_on(); !ran_on.is_null()) model_info["ran_on"] = ran_on;
         model_info["is_busy"] = server->is_busy();
         model_info["is_streaming"] = server->is_streaming();
         if (const json parallel = server->parallel_report(); !parallel.empty()) {
@@ -1996,6 +1997,12 @@ auto Router::execute_inference(const json& request, Func&& inference_func) -> de
         try {
             auto response = inference_func(server);
 
+            if (response.is_object() && !response.contains("error")) {
+                if (const json ran_on = server->update_ran_on(); !ran_on.is_null()) {
+                    response["ran_on"] = ran_on;
+                }
+            }
+
             if (!server->was_watchdog_triggered() && is_watchdog_reset_response(response)) {
                 server->request_backend_reset_from_watchdog("GPU Hang / compute error detected");
             }
@@ -2118,6 +2125,7 @@ void Router::execute_streaming(const std::string& request_body, httplib::DataSin
 
         try {
             streaming_func(server);
+            server->update_ran_on();
             const bool watchdog_reset = server->was_watchdog_triggered();
 
             if (watchdog_reset) {

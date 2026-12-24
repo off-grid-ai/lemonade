@@ -1,8 +1,16 @@
 diff --git a/examples/server/main.cpp b/examples/server/main.cpp
-index 040adbe..b22c622 100644
+index 040adbe..12882e3 100644
 --- a/examples/server/main.cpp
 +++ b/examples/server/main.cpp
-@@ -363,6 +363,16 @@ int main(int argc, const char** argv) {
+@@ -18,6 +18,7 @@
+ #endif
+ 
+ // cpp-httplib must include Winsock2 before other headers include windows.h.
++#include "ggml-backend.h"
+ #include "server_access.h"
+ 
+ #include "async_jobs.h"
+@@ -363,6 +364,16 @@ int main(int argc, const char** argv) {
      std::thread download_worker(download_job_worker, std::ref(runtime));
  
      SDHttpServer svr(svr_params);
@@ -19,3 +27,15 @@ index 040adbe..b22c622 100644
  
      std::string index_html;
  #ifdef HAVE_INDEX_HTML
+@@ -377,6 +388,11 @@ int main(int argc, const char** argv) {
+     register_sdcpp_api_endpoints(svr, runtime);
+     register_dgl_endpoints(svr, runtime);
+     register_model_endpoints(svr, runtime);
++    svr.Get("/ran_on", [&](const httplib::Request&, httplib::Response& res) {
++        std::string ran(ggml_backend_ran_on(nullptr, 0) + 256, '\0');
++        ran.resize(std::min(ggml_backend_ran_on(ran.data(), ran.size()), ran.size() - 1));
++        res.set_content(ran, "application/json");
++    });
+ 
+     const bool unix_socket      = is_unix_socket_path(svr_params.listen_ip);
+     const std::string bind_host = unix_socket ? unix_socket_bind_path(svr_params.listen_ip) : svr_params.listen_ip;

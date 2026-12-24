@@ -1,5 +1,5 @@
 diff --git a/examples/server/server.cpp b/examples/server/server.cpp
-index b745f4d..067cc1e 100644
+index b745f4d..70dc66e 100644
 --- a/examples/server/server.cpp
 +++ b/examples/server/server.cpp
 @@ -721,6 +721,16 @@ int main(int argc, char ** argv) {
@@ -19,7 +19,20 @@ index b745f4d..067cc1e 100644
      std::atomic<server_state> state{SERVER_STATE_LOADING_MODEL};
  
      struct whisper_context * ctx = whisper_init_from_file_with_params(params.model.c_str(), cparams);
-@@ -1243,7 +1253,7 @@ int main(int argc, char ** argv) {
+@@ -1215,6 +1225,12 @@ int main(int argc, char ** argv) {
+         // check if the model is in the file system
+     });
+ 
++    svr->Get("/ran_on", [&](const Request&, Response& res) {
++        std::string ran(ggml_backend_ran_on(nullptr, 0) + 256, '\0');
++        ran.resize(std::min(ggml_backend_ran_on(ran.data(), ran.size()), ran.size() - 1));
++        res.set_content(ran, "application/json");
++    });
++
+     svr->Get(sparams.request_path + "/health", [&](const Request &, Response &res){
+         server_state current_state = state.load();
+         if (current_state == SERVER_STATE_READY) {
+@@ -1243,7 +1259,7 @@ int main(int argc, char ** argv) {
      svr->set_error_handler([](const Request &req, Response &res) {
          if (res.status == 400) {
              res.set_content("Invalid request", "text/plain");
