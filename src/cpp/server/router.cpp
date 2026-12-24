@@ -1748,7 +1748,10 @@ json Router::get_all_loaded_models() const {
         model_info["recipe_options"] = recipe_options.to_json();
         const auto reasoning_efforts = server->get_reasoning_effort_levels();
         if (!reasoning_efforts.empty()) model_info["reasoning_effort_levels"] = reasoning_efforts;
-        if (const json ran_on = server->ran_on(); !ran_on.is_null()) model_info["ran_on"] = ran_on;
+        // The first reply of a model is still being streamed: ask the engine now instead of after it.
+        json ran_on = server->ran_on();
+        if (ran_on.is_null() && server->is_busy()) ran_on = server->update_ran_on();
+        if (!ran_on.is_null()) model_info["ran_on"] = ran_on;
         model_info["is_busy"] = server->is_busy();
         model_info["is_streaming"] = server->is_streaming();
         if (const json parallel = server->parallel_report(); !parallel.empty()) {
