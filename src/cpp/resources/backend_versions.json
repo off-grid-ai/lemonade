@@ -710,7 +710,7 @@
     "cpu": "moonshine0.0.62"
   },
   "onnxruntime": {
-    "cpu": "0.4.0"
+    "cpu": "0.5.0"
   },
   "thinksound": {
     "vulkan": "v0.1.2",

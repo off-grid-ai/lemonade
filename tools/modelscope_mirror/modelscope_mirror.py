@@ -100,7 +100,7 @@ SOURCES: dict[str, dict[str, tuple[str, str]]] = {
     "thenoise": {"*": ("lemonade-sdk/thenoise", "thenoise")},
     "strata": {"*": ("Niko1221/Strata", "strata")},
     "moonshine": {"*": ("lemonade-sdk/moonshine-server-rocm", "small")},
-    "onnxruntime": {"*": ("lemonade-sdk/ort-server", "small")},
+    "onnxruntime": {"*": ("off-grid-ai/ort-server", "small")},
     "loom": {"*": ("ROCm/hrx-system", "small")},
     "thinksound": {"*": ("pwilkin/thinksound.cpp", "pwilkin")},
     "acestep": {"*": ("pwilkin/acestep.cpp", "pwilkin")},

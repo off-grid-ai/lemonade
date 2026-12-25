@@ -119,7 +119,8 @@ InstallParams OnnxRuntimeServer::get_install_params(const std::string& backend,
                                                     const std::string& version) {
     (void)backend;  // CPU-only for v1
     InstallParams params;
-    params.repo = "lemonade-sdk/ort-server";
+    // Upstream 0.4.0 classifies only; ours adds search vectors and re-ranking.
+    params.repo = "off-grid-ai/ort-server";
 #if defined(_WIN32) && (defined(_M_ARM64) || defined(__aarch64__))
     throw std::runtime_error(
         "The onnxruntime backend has no Windows-on-ARM64 build of ort-server yet");
@@ -127,6 +128,8 @@ InstallParams OnnxRuntimeServer::get_install_params(const std::string& backend,
     params.filename = "ort-server-" + version + "-windows-x64.zip";
 #elif defined(__APPLE__)
     params.filename = "ort-server-" + version + "-macos-arm64.tar.gz";
+#elif defined(__ANDROID__)
+    params.filename = "ort-server-" + version + "-android-arm64.tar.gz";
 #elif defined(__aarch64__) || defined(_M_ARM64)
     params.filename = "ort-server-" + version + "-linux-arm64.tar.gz";
 #else
