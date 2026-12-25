@@ -28,6 +28,9 @@
 #include <sstream>
 #include <set>
 #include <lemon/utils/aixlog.hpp>
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
 
 namespace fs = std::filesystem;
 using namespace lemon::utils;
@@ -501,6 +504,14 @@ void SDServer::load(const std::string& model_name,
         }
     }
 
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+    // iOS caps one app at a few GB, and a video model (Wan + its 3.5 GB text encoder) is larger than that.
+    // Reading the weights from the file instead of copying them into memory keeps it under the cap.
+    if (user_flags.count("--mmap") == 0) {
+        args.push_back("--mmap");
+        LOG(INFO, "SDServer") << "iPhone: reading weights from the file (--mmap)" << std::endl;
+    }
+#endif
     args.insert(args.end(), custom_args_vec.begin(), custom_args_vec.end());
 
     const SdLaunchEnv launch = sdcpp_launch_env(resolved_backend, exe_path);
