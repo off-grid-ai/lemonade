@@ -35,7 +35,7 @@ inline const BackendDescriptor descriptor = {
     },
     /*supported_modes*/ {"classification", "embeddings", "reranking"},
     /*required_checkpoints*/ {"main"},
-    /*optional_checkpoints*/ {},
+    /*optional_checkpoints*/ {"config", "tokenizer", "tokenizer_config"},
     /*default_capabilities*/ {},
     /*web_display_name*/ "",
     /*rocm_channels*/   {},

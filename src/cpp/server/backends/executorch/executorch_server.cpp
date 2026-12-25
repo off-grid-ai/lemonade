@@ -75,6 +75,10 @@ void ExecuTorchServer::load(const std::string& model_name, const ModelInfo& mode
     command.port = choose_port();
     command.args = {"--port", std::to_string(command.port), "--host", "127.0.0.1", "--model-dir", model_dir,
                     "--voices", path_to_utf8(path_from_utf8(exe).parent_path() / "voices.json")};
+    // An app may ship some voices and download the rest: "bundled" is the folder it shipped.
+    if (const std::string bundled = model_info.resolved_path("bundled"); !bundled.empty()) {
+        command.args.insert(command.args.end(), {"--bundled-dir", bundled});
+    }
     command.ready_endpoint = "/health";
     LOG(INFO, "ExecuTorch") << "Starting executorch-speech on port " << command.port << std::endl;
     const bool inherit_output = log_level_ == "info" || is_debug();
