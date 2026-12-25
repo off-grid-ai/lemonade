@@ -67,7 +67,7 @@ index 545084e..de71279 100644
  
      // Available sampling strategies
 diff --git a/src/coreml/whisper-encoder.h b/src/coreml/whisper-encoder.h
-index 508df7c..39b55eb 100644
+index 508df7c..94d602c 100644
 --- a/src/coreml/whisper-encoder.h
 +++ b/src/coreml/whisper-encoder.h
 @@ -3,6 +3,8 @@
@@ -79,8 +79,13 @@ index 508df7c..39b55eb 100644
  #include <stdint.h>
  
  #if __cplusplus
-@@ -14,13 +16,18 @@ struct whisper_coreml_context;
- struct whisper_coreml_context * whisper_coreml_init(const char * path_model);
+@@ -11,16 +13,22 @@ extern "C" {
+ 
+ struct whisper_coreml_context;
+ 
+-struct whisper_coreml_context * whisper_coreml_init(const char * path_model);
++// neural_engine: the Neural Engine, with the CPU for what it cannot run; else Core ML picks, and may pick the GPU
++struct whisper_coreml_context * whisper_coreml_init(const char * path_model, bool neural_engine);
  void whisper_coreml_free(struct whisper_coreml_context * ctx);
  
 -void whisper_coreml_encode(
@@ -100,10 +105,10 @@ index 508df7c..39b55eb 100644
  }
  #endif
 diff --git a/src/coreml/whisper-encoder.mm b/src/coreml/whisper-encoder.mm
-index 81a5a6a..b1eaf78 100644
+index 81a5a6a..c943bda 100644
 --- a/src/coreml/whisper-encoder.mm
 +++ b/src/coreml/whisper-encoder.mm
-@@ -9,12 +9,56 @@
+@@ -9,24 +9,66 @@
  
  #include <stdlib.h>
  
@@ -159,8 +164,22 @@ index 81a5a6a..b1eaf78 100644
 +    mutable std::atomic<int> encodes{0};
  };
  
- struct whisper_coreml_context * whisper_coreml_init(const char * path_model) {
-@@ -37,6 +81,7 @@ struct whisper_coreml_context * whisper_coreml_init(const char * path_model) {
+-struct whisper_coreml_context * whisper_coreml_init(const char * path_model) {
++struct whisper_coreml_context * whisper_coreml_init(const char * path_model, bool neural_engine) {
+     NSString * path_model_str = [[NSString alloc] initWithUTF8String:path_model];
+ 
+     NSURL * url_model = [NSURL fileURLWithPath: path_model_str];
+ 
+     // select which device to run the Core ML model on
+     MLModelConfiguration *config = [[MLModelConfiguration alloc] init];
+-    // config.computeUnits = MLComputeUnitsCPUAndGPU;
+-    //config.computeUnits = MLComputeUnitsCPUAndNeuralEngine;
+-    config.computeUnits = MLComputeUnitsAll;
++    config.computeUnits = neural_engine ? MLComputeUnitsCPUAndNeuralEngine : MLComputeUnitsAll;
+ 
+     const void * data = CFBridgingRetain([[whisper_encoder_impl alloc] initWithContentsOfURL:url_model configuration:config error:nil]);
+ 
+@@ -37,6 +79,7 @@ struct whisper_coreml_context * whisper_coreml_init(const char * path_model) {
      whisper_coreml_context * ctx = new whisper_coreml_context;
  
      ctx->data = data;
@@ -168,7 +187,7 @@ index 81a5a6a..b1eaf78 100644
  
      return ctx;
  }
-@@ -46,7 +91,7 @@ void whisper_coreml_free(struct whisper_coreml_context * ctx) {
+@@ -46,7 +89,7 @@ void whisper_coreml_free(struct whisper_coreml_context * ctx) {
      delete ctx;
  }
  
@@ -177,7 +196,7 @@ index 81a5a6a..b1eaf78 100644
          const whisper_coreml_context * ctx,
                               int64_t   n_ctx,
                               int64_t   n_mel,
-@@ -62,10 +107,41 @@ void whisper_coreml_encode(
+@@ -62,10 +105,41 @@ void whisper_coreml_encode(
      ];
  
      @autoreleasepool {
@@ -221,7 +240,7 @@ index 81a5a6a..b1eaf78 100644
  
  #if __cplusplus
 diff --git a/src/whisper.cpp b/src/whisper.cpp
-index 1675f33..c457f0c 100644
+index 1675f33..89f05eb 100644
 --- a/src/whisper.cpp
 +++ b/src/whisper.cpp
 @@ -1324,14 +1324,24 @@ static ggml_backend_t whisper_backend_init_gpu(const whisper_context_params & pa
@@ -261,7 +280,7 @@ index 1675f33..c457f0c 100644
  #elif defined(WHISPER_USE_VITISAI)
                  if (whisper_vitisai_has_cross_proj(wstate.ctx_vitisai)) {
                      const auto & hp = wctx.model.hparams;
-@@ -3518,20 +3531,29 @@ struct whisper_state * whisper_init_state(whisper_context * ctx) {
+@@ -3518,20 +3531,30 @@ struct whisper_state * whisper_init_state(whisper_context * ctx) {
      }
  
  #ifdef WHISPER_USE_COREML
@@ -276,19 +295,20 @@ index 1675f33..c457f0c 100644
 -#ifndef WHISPER_COREML_ALLOW_FALLBACK
 -        whisper_free_state(state);
 -        return nullptr;
-+    // WHISPER_COREML=0 leaves the encoder to ggml; 1 makes a missing Core ML model an error and not a quiet switch.
++    // WHISPER_COREML=0 leaves the encoder to ggml; 1 asks for the Neural Engine, and makes a missing Core ML model an error.
 +    const char * want_coreml = getenv("WHISPER_COREML");
++    const bool want_ane = want_coreml && strcmp(want_coreml, "1") == 0;
 +    if (!want_coreml || strcmp(want_coreml, "0") != 0) {
 +        const auto path_coreml = whisper_get_coreml_path_encoder(ctx->path_model);
 +
 +        WHISPER_LOG_INFO("%s: loading Core ML model from '%s'\n", __func__, path_coreml.c_str());
 +        WHISPER_LOG_INFO("%s: first run on a device may take a while ...\n", __func__);
 +
-+        state->ctx_coreml = whisper_coreml_init(path_coreml.c_str());
++        state->ctx_coreml = whisper_coreml_init(path_coreml.c_str(), want_ane);
 +        if (!state->ctx_coreml) {
 +            WHISPER_LOG_ERROR("%s: failed to load Core ML model from '%s'\n", __func__, path_coreml.c_str());
 +#ifdef WHISPER_COREML_ALLOW_FALLBACK
-+            const bool required = want_coreml && strcmp(want_coreml, "1") == 0;
++            const bool required = want_ane;
 +#else
 +            const bool required = true;
  #endif
@@ -304,7 +324,7 @@ index 1675f33..c457f0c 100644
      }
  #endif
  
-@@ -4470,6 +4492,18 @@ static int whisper_has_vitisai(void) {
+@@ -4470,6 +4493,18 @@ static int whisper_has_vitisai(void) {
  #endif
  }
  
