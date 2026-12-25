@@ -137,9 +137,11 @@ void MlxServer::load(const std::string& model_name, const ModelInfo& model_info,
     const std::string checkpoint = model_info.checkpoint();
     if (checkpoint.empty()) throw std::runtime_error("Model checkpoint not found for: " + model_name);
     if (model_manager_ == nullptr) throw std::runtime_error("Model manager is unavailable");
-    const fs::path repo_cache = path_from_utf8(model_manager_->get_hf_cache_dir()) /
-        hf_cache::repo_id_to_cache_dir_name(registry_repo_id(checkpoint), model_info.registry_source);
-    const fs::path snapshot = hf_cache::active_snapshot_path(repo_cache);
+    // A model given by path is that folder itself.
+    const fs::path snapshot = model_info.source == local_origin::path
+        ? path_from_utf8(checkpoint)
+        : hf_cache::active_snapshot_path(path_from_utf8(model_manager_->get_hf_cache_dir()) /
+              hf_cache::repo_id_to_cache_dir_name(registry_repo_id(checkpoint), model_info.registry_source));
     std::error_code ec;
     if (snapshot.empty() || !fs::exists(snapshot, ec)) {
         throw std::runtime_error("The MLX model is not downloaded: " + model_name);

@@ -67,9 +67,11 @@ void AnemllServer::load(const std::string& model_name, const ModelInfo& model_in
     // An ANEMLL model is a folder of Core ML parts with meta.yaml at its top.
     const std::string checkpoint = model_info.checkpoint();
     if (checkpoint.empty()) throw std::runtime_error("Model checkpoint not found for: " + model_name);
-    const fs::path repo_cache = path_from_utf8(model_manager_->get_hf_cache_dir()) /
-        hf_cache::repo_id_to_cache_dir_name(repo_of(checkpoint), model_info.registry_source);
-    const fs::path snapshot = hf_cache::active_snapshot_path(repo_cache);
+    // A model given by path is that folder itself.
+    const fs::path snapshot = model_info.source == local_origin::path
+        ? path_from_utf8(checkpoint)
+        : hf_cache::active_snapshot_path(path_from_utf8(model_manager_->get_hf_cache_dir()) /
+              hf_cache::repo_id_to_cache_dir_name(repo_of(checkpoint), model_info.registry_source));
     std::error_code ec;
     const fs::path meta = snapshot / "meta.yaml";
     if (snapshot.empty() || !fs::exists(meta, ec)) {
