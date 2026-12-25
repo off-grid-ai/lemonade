@@ -3170,6 +3170,32 @@
         ],
         "size": 0.45
     },
+    "Multilingual-E5-Small-ONNX": {
+        "checkpoints": {
+            "main": "Xenova/multilingual-e5-small:onnx/model.onnx",
+            "config": "Xenova/multilingual-e5-small:config.json",
+            "tokenizer": "Xenova/multilingual-e5-small:tokenizer.json",
+            "tokenizer_config": "Xenova/multilingual-e5-small:tokenizer_config.json"
+        },
+        "recipe": "onnxruntime",
+        "labels": [
+            "embeddings"
+        ],
+        "size": 0.487
+    },
+    "MS-Marco-MiniLM-L6-ONNX": {
+        "checkpoints": {
+            "main": "Xenova/ms-marco-MiniLM-L-6-v2:onnx/model_quantized.onnx",
+            "config": "Xenova/ms-marco-MiniLM-L-6-v2:config.json",
+            "tokenizer": "Xenova/ms-marco-MiniLM-L-6-v2:tokenizer.json",
+            "tokenizer_config": "Xenova/ms-marco-MiniLM-L-6-v2:tokenizer_config.json"
+        },
+        "recipe": "onnxruntime",
+        "labels": [
+            "reranking"
+        ],
+        "size": 0.0238
+    },
     "LFM2.5-Encoder-350M-Prompt-Router-ONNX": {
         "checkpoint": "lemonade-sdk/LFM2.5-Encoder-350M-Prompt-Router-ONNX",
         "recipe": "onnxruntime",

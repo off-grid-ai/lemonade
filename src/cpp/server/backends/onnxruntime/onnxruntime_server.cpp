@@ -165,7 +165,13 @@ void OnnxRuntimeServer::load(const std::string& model_name,
     // to the cache root when resolution is ambiguous, so a complete root that also
     // contains a nested complete model must still be rejected here — never assume
     // the resolved path is the only candidate.
-    auto candidates = find_complete_model_dirs(path_from_utf8(model_path));
+    // A checkpoint that names one .onnx file already says which model to run.
+    std::vector<fs::path> candidates;
+    if (fs::is_regular_file(path_from_utf8(model_path))) {
+        candidates.push_back(path_from_utf8(model_path));
+    } else {
+        candidates = find_complete_model_dirs(path_from_utf8(model_path));
+    }
     if (candidates.empty()) {
         throw std::runtime_error(
             "No servable model directory under '" + model_path +
@@ -305,6 +311,11 @@ public:
                                         const CheckpointResolveContext& ctx) const override {
         fs::path cache = path_from_utf8(ctx.model_cache_path);
         fs::path active = hf_cache::active_snapshot_path(cache);
+        // "org/name:onnx/model.onnx" is one file of a repository that holds several precisions;
+        // its tokenizer and config are named as checkpoints of their own.
+        if (!ctx.variant.empty()) {
+            return active.empty() ? "" : path_to_utf8(active / path_from_utf8(ctx.variant));
+        }
         if (!active.empty()) {
             std::string found = find_imported_checkpoint(path_to_utf8(active));
             return found.empty() ? path_to_utf8(active) : found;
