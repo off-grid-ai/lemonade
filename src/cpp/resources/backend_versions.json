@@ -732,5 +732,9 @@
     "vulkan": "v0.3.0",
     "cuda": "v0.3.0"
   },
-  "clear_bin_if_lemonade_below": "9.4.0"
+  "clear_bin_if_lemonade_below": "9.4.0",
+  "mlx": {
+    "comment": "mlx-lm from PyPI into its own Python environment; the pin reads mlx-lm-<version>.",
+    "metal": "mlx-lm-0.32.2"
+  }
 }

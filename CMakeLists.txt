@@ -245,6 +245,7 @@ set(LEMON_BACKENDS
     "trellis|trellis"
     "openmoss|openmoss"
     "sglang|sglang"
+    "mlx|mlx"
 )
 
 # ============================================================

@@ -1,9 +1,15 @@
 {
-  "comment": "uv installs the locked Python environments of Python backends (sglang:rocm). One binary, wheel cache and set of CPython installs under bin/uv serve all of them.",
+  "comment": "uv installs the locked Python environments of Python backends (sglang:rocm on Linux, mlx:metal on macOS). One binary, wheel cache and set of CPython installs under bin/uv serve all of them. 'uv' is Linux x86_64; 'uv_macos_arm64' is the same release for Apple Silicon.",
   "uv": {
     "version": "0.11.32",
     "url": "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-x86_64-unknown-linux-gnu.tar.gz",
     "sha256": "aab924fd522efd06f1c5f3b93a243864fc453132c94b2dc49f1371b528a4b967",
     "size": 26296576
+  },
+  "uv_macos_arm64": {
+    "version": "0.11.32",
+    "url": "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-aarch64-apple-darwin.tar.gz",
+    "sha256": "ed336d0ba49db8ef89b2b41fffa372ce63bd032f22a56f001c265891aec32829",
+    "size": 22510462
   }
 }

@@ -326,8 +326,11 @@ UvPin shipped_uv_pin() {
 #if defined(__linux__) && (defined(__x86_64__) || defined(_M_X64))
     const json resource = JsonUtils::load_from_file(get_resource_path("resources/uv.json"));
     return parse_uv_pin(resource.value("uv", json::object()));
+#elif defined(__APPLE__) && (defined(__aarch64__) || defined(__arm64__))
+    const json resource = JsonUtils::load_from_file(get_resource_path("resources/uv.json"));
+    return parse_uv_pin(resource.value("uv_macos_arm64", json::object()));
 #else
-    throw std::runtime_error("resources/uv.json pins uv for Linux x86_64 only");
+    throw std::runtime_error("resources/uv.json pins uv for Linux x86_64 and macOS arm64 only");
 #endif
 }
 
