@@ -53,11 +53,13 @@ constexpr uint32_t kNonModeCapabilities = lemon::CAP_STREAMING_TRANSCRIPTION |
 // Transcription is absent because a backend can serve it alongside chat. Defined
 // by subtraction so a newly added media capability is exclusive until someone
 // deliberately lists it as chat-compatible. Classification is chat-compatible
-// because llama.cpp serves it for SystemOne decision models next to chat GGUFs.
+// because llama.cpp serves it for SystemOne decision models next to chat GGUFs,
+// and TTS because llama.cpp speaks with a voice GGUF next to them.
 constexpr uint32_t kChatCompatible = lemon::CAP_EMBEDDINGS | lemon::CAP_RERANKING |
                                      lemon::CAP_TRANSCRIPTION |
                                      lemon::CAP_STREAMING_TRANSCRIPTION |
-                                     lemon::CAP_CLASSIFICATION;
+                                     lemon::CAP_CLASSIFICATION |
+                                     lemon::CAP_TTS;
 constexpr uint32_t kExclusiveModalities = lemon::CAP_ALL & ~kChatCompatible;
 
 std::string join(const std::vector<std::string>& items) {
@@ -285,6 +287,10 @@ int main() {
         // onnxruntime is the backend that does serve classification.
         {"onnxruntime + classification", "onnxruntime", {"classification"}, true,
          {"classification"}, ModelType::CLASSIFICATION},
+        {"onnxruntime + embeddings", "onnxruntime", {"embeddings"}, true,
+         {"embeddings"}, ModelType::EMBEDDING},
+        {"onnxruntime + reranking", "onnxruntime", {"reranking"}, true,
+         {"reranking"}, ModelType::RERANKING},
         // Aliases of one mode are one claim, not two.
         {"llamacpp + embedding alias", "llamacpp", {"embedding", "embeddings"}, true,
          {"embedding", "embeddings"}, ModelType::EMBEDDING},

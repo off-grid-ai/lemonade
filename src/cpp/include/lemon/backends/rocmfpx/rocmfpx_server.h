@@ -38,7 +38,7 @@ const BackendSpec* spec();
 const BackendOps* ops();
 constexpr uint32_t capabilities() {
     return capability_mask_of<RocmFpxServer>() &
-           ~(CAP_EMBEDDINGS | CAP_RERANKING | CAP_CLASSIFICATION);
+           ~(CAP_EMBEDDINGS | CAP_RERANKING | CAP_CLASSIFICATION | CAP_TTS);
 }
 }  // namespace rocmfpx
 
