@@ -80,9 +80,9 @@ void LiteRtServer::load(const std::string& model_name, const ModelInfo& model_in
 
     const std::string exe = BackendUtils::get_backend_binary_path(*litert::spec(), backend);
     const fs::path bin_dir = path_from_utf8(exe).parent_path();
-    const fs::path cache_dir = bin_dir / "cache";
-    std::error_code ec;
-    fs::create_directories(cache_dir, ec);
+    // Never beside the program: an app's own folder may be read-only or signed. This grows to twice the model's size.
+    const fs::path cache_dir = path_from_utf8(get_cache_dir()) / "litert";
+    fs::create_directories(cache_dir);
 
     ServerCommand command;
     command.program = exe;
