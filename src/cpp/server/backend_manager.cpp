@@ -886,6 +886,14 @@ void BackendManager::install_backend(const std::string& recipe, const std::strin
     const std::string existing_backend_binary =
         installed_backend_binary_path(*spec, resolved_backend);
     const bool has_existing_backend = !existing_backend_binary.empty();
+    // A path in "<backend>_bin" is the caller's own program: there is nothing to install or update,
+    // except the ROCm runtime that such a program may still need.
+    if (!force && resolved_backend.rfind("rocm", 0) != 0 &&
+        !backends::BackendUtils::find_external_backend_binary(recipe, resolved_backend).empty()) {
+        report_backend_ready(recipe, resolved_backend, progress_cb);
+        return;
+    }
+
     const auto can_use_existing_backend = [&] {
         if (!has_existing_backend) return false;
         if (!spec->build_matches ||
