@@ -8,7 +8,8 @@
   },
   "allowed_origins": "",
   "anemll": {
-    "ane_bin": "builtin"
+    "ane_bin": "builtin",
+    "backend": "auto"
   },
   "auto_check_model_updates": true,
   "auto_evict": false,
@@ -27,6 +28,9 @@
     "args": ""
   },
   "enable_dgpu_gtt": false,
+  "executorch": {
+    "cpu_bin": "builtin"
+  },
   "extra_models_dir": "",
   "flm": {
     "args": "",
@@ -47,9 +51,6 @@
   "kokoro": {
     "cpu_bin": "builtin"
   },
-  "executorch": {
-    "cpu_bin": "builtin"
-  },
   "litert": {
     "backend": "auto",
     "cpu_bin": "builtin",
@@ -57,14 +58,14 @@
     "npu_bin": "builtin"
   },
   "llamacpp": {
-    "opencl_args": "",
-    "opencl_bin": "builtin",
     "args": "",
     "backend": "auto",
     "cpu_args": "",
     "cpu_bin": "builtin",
     "cuda_args": "",
     "cuda_bin": "builtin",
+    "opencl_args": "",
+    "opencl_bin": "builtin",
     "prefer_system": true,
     "rocm_args": "",
     "rocm_bin": "builtin",
@@ -111,8 +112,6 @@
     "server_bin": "builtin"
   },
   "sdcpp": {
-    "opencl_args": "",
-    "opencl_bin": "builtin",
     "args": "",
     "backend": "auto",
     "cfg_scale": 7.0,
@@ -121,6 +120,8 @@
     "cuda_args": "",
     "cuda_bin": "builtin",
     "height": 512,
+    "opencl_args": "",
+    "opencl_bin": "builtin",
     "rocm_args": "",
     "rocm_bin": "builtin",
     "steps": 20,
@@ -207,20 +208,20 @@
   "whispercpp": {
     "ane_args": "",
     "ane_bin": "builtin",
-    "metal_args": "",
-    "metal_bin": "builtin",
-    "opencl_args": "",
-    "opencl_bin": "builtin",
     "args": "",
     "backend": "auto",
     "cpu_args": "",
     "cpu_bin": "builtin",
+    "cuda_args": "",
+    "cuda_bin": "builtin",
+    "metal_args": "",
+    "metal_bin": "builtin",
     "npu_args": "",
     "npu_bin": "builtin",
+    "opencl_args": "",
+    "opencl_bin": "builtin",
     "rocm_args": "",
     "vulkan_args": "",
-    "cuda_args": "",
-    "vulkan_bin": "builtin",
-    "cuda_bin": "builtin"
+    "vulkan_bin": "builtin"
   }
 }

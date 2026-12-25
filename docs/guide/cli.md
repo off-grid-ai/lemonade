@@ -528,6 +528,13 @@ The following options are available depending on the recipe being used:
 | `--sglang BACKEND` | SGLang backend to use | Auto-detected |
 | `--sglang-args ARGS` | Custom arguments to pass to sglang.launch_server | `""` |
 | `--sglang-device DEVICES` | GPU to use: ROCm0, ... or a GPU's uuid or pci_bus_id from system-info; empty selects automatically | `""` |
+
+#### LiteRT-LM (`litert` recipe)
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--ctx-size SIZE` | Context size for the model | auto |
+| `--litert BACKEND` | LiteRT-LM accelerator: cpu, gpu or npu | Auto-detected |
 <!-- END GENERATED: cli-recipe-options -->
 **Notes:**
 - Unspecified options will use the backend's default values

@@ -10,27 +10,31 @@ the generator instead. Prose outside the markers is preserved. -->
 | Recipe | Name | Selectable backend | Uses ctx_size | Backends |
 |--------|------|--------------------|---------------|----------|
 | `acestep` | ACE-Step | yes | no | cuda, rocm, vulkan |
+| `anemll` | ANEMLL | yes | no | ane |
 | `ds4` | DwarfStar4 | no | yes | rocm |
+| `executorch` | ExecuTorch | no | no | cpu |
 | `flm` | FastFlowLM NPU | no | yes | npu |
 | `gufo` | Gufo | no | yes | rocm |
 | `halogen` | Halogen | no | yes | rocm |
 | `kokoro` | Kokoro | no | no | cpu, metal |
-| `llamacpp` | Llama.cpp GPU | yes | yes | cpu, cuda, halobox, metal, nathanw, rocm, system, vulkan |
+| `litert` | LiteRT-LM | yes | yes | cpu, gpu, npu |
+| `llamacpp` | Llama.cpp GPU | yes | yes | cpu, cuda, halobox, metal, nathanw, opencl, rocm, system, vulkan |
 | `llamacpp-hrx` | HRX GPU | no | yes | hrx |
 | `loom` | Loom | yes | no | hrx, system |
+| `mlx` | MLX | no | no | metal |
 | `moonshine` | Moonshine | no | no | cpu |
 | `onnxruntime` | ONNX Runtime | no | no | cpu |
 | `openmoss` | OpenMOSS TTS | yes | no | cuda, vulkan |
 | `rocmfpx` | ROCm FPX | no | yes | rocm |
 | `ryzenai-llm` | Ryzen AI LLM | no | yes | npu |
-| `sd-cpp` | StableDiffusion.cpp | yes | no | cpu, cuda, metal, rocm, vulkan |
+| `sd-cpp` | StableDiffusion.cpp | yes | no | cpu, cuda, metal, opencl, rocm, vulkan |
 | `sglang` | SGLang ROCm | yes | yes | rocm |
 | `strata` | Strata | yes | yes | cuda, metal, rocm, sycl |
 | `thenoise` | TheNoise | yes | no | cuda, rocm |
 | `thinksound` | ThinkSound | yes | no | cuda, rocm, vulkan |
 | `trellis` | TRELLIS.2 | yes | no | cuda, cuda12, rocm, vulkan |
 | `vllm` | vLLM ROCm | yes | yes | rocm |
-| `whispercpp` | Whisper.cpp | yes | no | cpu, metal, npu, rocm, vulkan |
+| `whispercpp` | Whisper.cpp | yes | no | ane, cpu, cuda, metal, npu, opencl, rocm, vulkan |
 <!-- END GENERATED: backends-overview -->
 
 ## Support matrix
@@ -43,24 +47,31 @@ Each backend has a tier and a format; see [Backend Tiers and Formats](../api/lem
 | `acestep` | cuda | experimental | native | linux, windows | nvidia_gpu |
 | `acestep` | vulkan | experimental | native | linux, windows | amd_gpu; cpu (x86_64); nvidia_gpu |
 | `acestep` | rocm | experimental | native | linux, windows | amd_gpu (gfx103X, gfx110X, gfx1150, gfx1151, gfx1152, gfx120X) |
+| `anemll` | ane | experimental | native | macos | cpu (arm64) |
 | `ds4` | rocm | guest | container | linux | amd_gpu (gfx1151) |
+| `executorch` | cpu | experimental | native | linux, macos | cpu (arm64, x86_64) |
 | `flm` | npu | core | native | linux, windows | amd_npu (XDNA2) |
 | `gufo` | rocm | guest | container | linux | amd_gpu (gfx1151) |
 | `gufo` | rocm | guest | native | windows | amd_gpu (gfx1151) |
 | `halogen` | rocm | guest | container | linux | amd_gpu (gfx1151) |
 | `kokoro` | metal | core | native | macos | metal |
 | `kokoro` | cpu | core | native | linux, windows | cpu (x86_64) |
+| `litert` | gpu | experimental | native | linux, macos, windows | cpu (arm64, x86_64) |
+| `litert` | npu | experimental | native | linux | cpu (arm64) |
+| `litert` | cpu | experimental | native | linux, macos, windows | cpu (arm64, x86_64) |
 | `llamacpp` | system | core | native | linux | cpu (arm64, x86_64) |
 | `llamacpp` | metal | core | native | macos | metal |
 | `llamacpp` | cuda | core | native | linux, windows | nvidia_gpu (sm_100, sm_120, sm_121, sm_75, sm_80, sm_86, sm_89, sm_90) |
 | `llamacpp` | vulkan | core | native | linux, windows | amd_gpu; cpu (arm64, x86_64) |
 | `llamacpp` | rocm | core | native | linux, windows | amd_gpu (gfx103X, gfx110X, gfx1150, gfx1151, gfx1152, gfx120X, gfx908, gfx90a, gfx942, gfx950) |
+| `llamacpp` | opencl | core | native | linux | cpu (arm64) |
 | `llamacpp` | cpu | core | native | linux, windows | cpu (arm64, x86_64) |
 | `llamacpp` | nathanw | guest | container | linux | amd_gpu (gfx1151) |
 | `llamacpp` | halobox | guest | container | linux | amd_gpu (gfx1151) |
 | `llamacpp-hrx` | hrx | experimental | native | linux | amd_gpu (gfx1100, gfx1150, gfx1151) |
 | `loom` | system | experimental | native | linux, macos | amd_gpu |
 | `loom` | hrx | experimental | native | linux, macos, windows | amd_gpu |
+| `mlx` | metal | experimental | python | macos | metal |
 | `moonshine` | cpu | core | python | windows | cpu (x86_64) |
 | `moonshine` | cpu | core | python | linux | cpu (arm64, x86_64) |
 | `moonshine` | cpu | core | python | macos | cpu (arm64) |
@@ -75,7 +86,8 @@ Each backend has a tier and a format; see [Backend Tiers and Formats](../api/lem
 | `sd-cpp` | cuda | core | native | linux, windows | nvidia_gpu (sm_100, sm_120, sm_121, sm_75, sm_80, sm_86, sm_89, sm_90) |
 | `sd-cpp` | vulkan | core | native | linux, windows | amd_gpu; cpu (x86_64); nvidia_gpu |
 | `sd-cpp` | rocm | core | native | linux, windows | amd_gpu (gfx103X, gfx110X, gfx1150, gfx1151, gfx1152, gfx120X) |
-| `sd-cpp` | cpu | core | native | linux, windows | cpu (x86_64) |
+| `sd-cpp` | opencl | core | native | linux | cpu (arm64) |
+| `sd-cpp` | cpu | core | native | linux, windows | cpu (arm64, x86_64) |
 | `sglang` | rocm | experimental | python | linux | amd_gpu (gfx1151) |
 | `strata` | cuda | experimental | python | linux, windows | nvidia_gpu (sm_120, sm_75, sm_86, sm_89) |
 | `strata` | rocm | experimental | python | linux, windows | amd_gpu (gfx1030, gfx1031, gfx1100, gfx1101, gfx1102, gfx1151, gfx1200, gfx1201) |
@@ -94,9 +106,12 @@ Each backend has a tier and a format; see [Backend Tiers and Formats](../api/lem
 | `vllm` | rocm | experimental | python | linux | amd_gpu (gfx110X, gfx1150, gfx1151, gfx120X, gfx942, gfx950) |
 | `whispercpp` | npu | core | native | windows | amd_npu (XDNA2) |
 | `whispercpp` | metal | core | native | macos | metal |
+| `whispercpp` | ane | experimental | native | macos | cpu (arm64) |
 | `whispercpp` | vulkan | core | native | linux, windows | amd_gpu; cpu (x86_64) |
+| `whispercpp` | cuda | core | native | linux, windows | nvidia_gpu (sm_100, sm_120, sm_121, sm_75, sm_80, sm_86, sm_89, sm_90) |
 | `whispercpp` | rocm | core | native | linux, windows | amd_gpu (gfx110X, gfx1150, gfx1151, gfx120X) |
-| `whispercpp` | cpu | core | native | linux, windows | cpu (x86_64) |
+| `whispercpp` | opencl | core | native | linux | cpu (arm64) |
+| `whispercpp` | cpu | core | native | linux, windows | cpu (arm64, x86_64) |
 <!-- END GENERATED: backends-matrix -->
 
 > **Note:** The `llamacpp` `rocm` row lists `linux, windows` for the family as a
@@ -137,6 +152,13 @@ Each backend has a tier and a format; see [Backend Tiers and Formats](../api/lem
 | `ctx_size` | `--ctx-size` | SIZE | -1 | Context size for the model |
 | `gufo_args` | `--gufo-args` | ARGS | "" | Custom arguments to pass to gufo serve |
 | `parallel_requests` | `--parallel-requests` | SIZE | 0 | Chat requests that run at the same time in total, each with the full context size (1-8; 0 = backend default, usually one); reload required |
+
+#### `litert` — LiteRT-LM
+
+| Option | CLI flag | Type | Default | Description |
+|--------|----------|------|---------|-------------|
+| `ctx_size` | `--ctx-size` | SIZE | -1 | Context size for the model |
+| `litert_backend` | `--litert` | BACKEND | "" | LiteRT-LM accelerator: cpu, gpu or npu |
 
 #### `llamacpp` — Llama.cpp GPU
 

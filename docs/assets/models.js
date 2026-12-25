@@ -5,14 +5,18 @@ const RAW_BASE = 'https://raw.githubusercontent.com/lemonade-sdk/lemonade';
 /* BEGIN GENERATED: models-js-recipes */
 const RECIPE_PRIORITY = [
   'acestep',
+  'anemll',
   'ds4',
+  'executorch',
   'flm',
   'gufo',
   'halogen',
   'llamacpp-hrx',
   'kokoro',
+  'litert',
   'llamacpp',
   'loom',
+  'mlx',
   'moonshine',
   'onnxruntime',
   'openmoss',
@@ -44,7 +48,11 @@ const RECIPE_DISPLAY_NAMES = {
   onnxruntime: 'ONNX Runtime',
   trellis: 'TRELLIS.2',
   openmoss: 'OpenMOSS TTS',
-  sglang: 'SGLang ROCm'
+  sglang: 'SGLang ROCm',
+  mlx: 'MLX',
+  litert: 'LiteRT-LM',
+  executorch: 'ExecuTorch',
+  anemll: 'ANEMLL'
 };
 /* END GENERATED: models-js-recipes */
 

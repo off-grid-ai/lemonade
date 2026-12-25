@@ -45,6 +45,10 @@ When `lemond` starts, effective configuration is resolved by deep-merging settin
     "vulkan_bin": "builtin"
   },
   "allowed_origins": "",
+  "anemll": {
+    "ane_bin": "builtin",
+    "backend": "auto"
+  },
   "auto_check_model_updates": true,
   "auto_evict": false,
   "auto_evict_threshold_pct": 0.9,
@@ -62,6 +66,9 @@ When `lemond` starts, effective configuration is resolved by deep-merging settin
     "args": ""
   },
   "enable_dgpu_gtt": false,
+  "executorch": {
+    "cpu_bin": "builtin"
+  },
   "extra_models_dir": "",
   "flm": {
     "args": "",
@@ -82,6 +89,12 @@ When `lemond` starts, effective configuration is resolved by deep-merging settin
   "kokoro": {
     "cpu_bin": "builtin"
   },
+  "litert": {
+    "backend": "auto",
+    "cpu_bin": "builtin",
+    "gpu_bin": "builtin",
+    "npu_bin": "builtin"
+  },
   "llamacpp": {
     "args": "",
     "backend": "auto",
@@ -89,6 +102,8 @@ When `lemond` starts, effective configuration is resolved by deep-merging settin
     "cpu_bin": "builtin",
     "cuda_args": "",
     "cuda_bin": "builtin",
+    "opencl_args": "",
+    "opencl_bin": "builtin",
     "prefer_system": true,
     "rocm_args": "",
     "rocm_bin": "builtin",
@@ -143,6 +158,8 @@ When `lemond` starts, effective configuration is resolved by deep-merging settin
     "cuda_args": "",
     "cuda_bin": "builtin",
     "height": 512,
+    "opencl_args": "",
+    "opencl_bin": "builtin",
     "rocm_args": "",
     "rocm_bin": "builtin",
     "steps": 20,
@@ -227,14 +244,23 @@ When `lemond` starts, effective configuration is resolved by deep-merging settin
   },
   "websocket_port": "auto",
   "whispercpp": {
+    "ane_args": "",
+    "ane_bin": "builtin",
     "args": "",
     "backend": "auto",
     "cpu_args": "",
     "cpu_bin": "builtin",
+    "cuda_args": "",
+    "cuda_bin": "builtin",
+    "metal_args": "",
+    "metal_bin": "builtin",
     "npu_args": "",
     "npu_bin": "builtin",
+    "opencl_args": "",
+    "opencl_bin": "builtin",
     "rocm_args": "",
-    "vulkan_args": ""
+    "vulkan_args": "",
+    "vulkan_bin": "builtin"
   }
 }
 ```
