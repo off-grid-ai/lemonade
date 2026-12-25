@@ -246,6 +246,7 @@ set(LEMON_BACKENDS
     "openmoss|openmoss"
     "sglang|sglang"
     "mlx|mlx"
+    "litert|litert"
 )
 
 # ============================================================

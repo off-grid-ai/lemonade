@@ -736,5 +736,11 @@
   "mlx": {
     "comment": "mlx-lm from PyPI into its own Python environment; the pin reads mlx-lm-<version>.",
     "metal": "mlx-lm-0.32.2"
+  },
+  "litert": {
+    "comment": "litert-server over LiteRT-LM C library v0.21.0 (litert_lm_c_api-1.2.0).",
+    "cpu": "litert-v0.21.0",
+    "gpu": "litert-v0.21.0",
+    "npu": "litert-v0.21.0"
   }
 }

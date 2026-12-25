@@ -4621,5 +4621,38 @@
             "reasoning"
         ],
         "size": 2.6
+    },
+    "Qwen3-0.6B-LiteRT": {
+        "checkpoint": "litert-community/Qwen3-0.6B:Qwen3-0.6B.litertlm",
+        "recipe": "litert",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "size": 0.61
+    },
+    "Gemma3-1B-LiteRT-SM8650-NPU": {
+        "checkpoint": "litert-community/Gemma3-1B-IT:Gemma3-1B-IT_q4_ekv1280_sm8650.litertlm",
+        "recipe": "litert",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "recipe_options": {
+            "litert_backend": "npu"
+        },
+        "size": 1.0
+    },
+    "Gemma3-1B-LiteRT-SM8750-NPU": {
+        "checkpoint": "litert-community/Gemma3-1B-IT:Gemma3-1B-IT_q4_ekv1280_sm8750.litertlm",
+        "recipe": "litert",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "recipe_options": {
+            "litert_backend": "npu"
+        },
+        "size": 1.0
     }
 }

@@ -44,6 +44,12 @@
   "kokoro": {
     "cpu_bin": "builtin"
   },
+  "litert": {
+    "backend": "auto",
+    "cpu_bin": "builtin",
+    "gpu_bin": "builtin",
+    "npu_bin": "builtin"
+  },
   "llamacpp": {
     "opencl_args": "",
     "opencl_bin": "builtin",
