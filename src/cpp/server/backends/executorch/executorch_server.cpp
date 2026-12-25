@@ -3,9 +3,13 @@
 #include <filesystem>
 #include <stdexcept>
 
+#include "lemon/backends/backend_ops.h"
 #include "lemon/backends/executorch/executorch.h"
+#include "lemon/backends/hf_cache_util.h"
 #include "lemon/error_types.h"
+#include "lemon/model_manager.h"
 #include "lemon/model_types.h"
+#include "lemon/models/artifact_ref.h"
 #include "lemon/server_process.h"
 #include "lemon/utils/path_utils.h"
 #include <lemon/utils/aixlog.hpp>
@@ -94,7 +98,31 @@ const BackendSpec* spec() {
     return &kSpec;
 }
 
-const BackendOps* ops() { return default_backend_ops(); }
+namespace {
+// The voice repository renames its files between releases. executorch-speech's voice list names
+// those of v0.9.0, so that is the revision to download.
+constexpr const char* kVoiceRepository = "software-mansion/Kokoro-82M-ExecuTorch";
+constexpr const char* kVoiceRevision = "15fc12c735c13240c0498c7dcda9e9f423a1510f";
+
+class ExecuTorchOps : public BackendOps {
+public:
+    std::string checkpoint_revision(const ModelInfo& info, const std::string& type) const override {
+        return models::repo_id_from_checkpoint(info.checkpoint(type)) == kVoiceRepository ? kVoiceRevision : "";
+    }
+
+    // The program wants the folder ("main"); every other checkpoint is one file in it.
+    std::string resolve_checkpoint_path(const ModelInfo&, const CheckpointResolveContext& ctx) const override {
+        const fs::path active = hf_cache::active_snapshot_path(path_from_utf8(ctx.model_cache_path));
+        if (active.empty()) return "";
+        const fs::path file = active / path_from_utf8(ctx.variant);
+        if (ctx.type != "main") return path_to_utf8(file);
+        // Answering with the folder must not hide that the file "main" names is missing.
+        return fs::exists(file) ? path_to_utf8(active) : "";
+    }
+};
+}  // namespace
+
+const BackendOps* ops() { return single_ops<ExecuTorchOps>(); }
 
 }  // namespace executorch
 }  // namespace backends

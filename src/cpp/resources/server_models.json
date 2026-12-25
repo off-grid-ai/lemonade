@@ -2496,6 +2496,83 @@
         ],
         "size": 0.354
     },
+    "Kokoro-English-ExecuTorch": {
+        "checkpoints": {
+            "main": "software-mansion/Kokoro-82M-ExecuTorch:xnnpack/standard/synthesizer_std.pte",
+            "duration_predictor": "software-mansion/Kokoro-82M-ExecuTorch:xnnpack/standard/duration_predictor_std.pte",
+            "phonemizer_en_us": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-us/phonemizer_en_us.pte",
+            "lexicon_en_us": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-us/lexicon.json",
+            "tags_en_us": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-us/tags.json",
+            "phonemizer_en_gb": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-gb/phonemizer_en_gb.pte",
+            "lexicon_en_gb": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-gb/lexicon.json",
+            "tags_en_gb": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-gb/tags.json",
+            "voice_af_heart": "software-mansion/Kokoro-82M-ExecuTorch:voices/af_heart.bin",
+            "voice_af_river": "software-mansion/Kokoro-82M-ExecuTorch:voices/af_river.bin",
+            "voice_af_sarah": "software-mansion/Kokoro-82M-ExecuTorch:voices/af_sarah.bin",
+            "voice_am_adam": "software-mansion/Kokoro-82M-ExecuTorch:voices/am_adam.bin",
+            "voice_am_michael": "software-mansion/Kokoro-82M-ExecuTorch:voices/am_michael.bin",
+            "voice_am_santa": "software-mansion/Kokoro-82M-ExecuTorch:voices/am_santa.bin",
+            "voice_bf_emma": "software-mansion/Kokoro-82M-ExecuTorch:voices/bf_emma.bin",
+            "voice_bm_daniel": "software-mansion/Kokoro-82M-ExecuTorch:voices/bm_daniel.bin"
+        },
+        "recipe": "executorch",
+        "suggested": false,
+        "labels": [
+            "tts"
+        ],
+        "size": 0.371
+    },
+    "Kokoro-All-Languages-ExecuTorch": {
+        "checkpoints": {
+            "main": "software-mansion/Kokoro-82M-ExecuTorch:xnnpack/standard/synthesizer_std.pte",
+            "config": "software-mansion/Kokoro-82M-ExecuTorch:config.json",
+            "phonemizer_de_phonemizer_de": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/de/phonemizer_de.pte",
+            "phonemizer_en_gb_lexicon": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-gb/lexicon.json",
+            "phonemizer_en_gb_phonemizer_en_gb": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-gb/phonemizer_en_gb.pte",
+            "phonemizer_en_gb_tags": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-gb/tags.json",
+            "phonemizer_en_us_lexicon": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-us/lexicon.json",
+            "phonemizer_en_us_phonemizer_en_us": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-us/phonemizer_en_us.pte",
+            "phonemizer_en_us_tags": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/en-us/tags.json",
+            "phonemizer_es_phonemizer_es": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/es/phonemizer_es.pte",
+            "phonemizer_fr_phonemizer_fr": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/fr/phonemizer_fr.pte",
+            "phonemizer_hi_phonemizer_hi": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/hi/phonemizer_hi.pte",
+            "phonemizer_it_phonemizer_it": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/it/phonemizer_it.pte",
+            "phonemizer_pl_phonemizer_pl": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/pl/phonemizer_pl.pte",
+            "phonemizer_pt_phonemizer_pt": "software-mansion/Kokoro-82M-ExecuTorch:phonemizer/pt/phonemizer_pt.pte",
+            "voices_af_heart": "software-mansion/Kokoro-82M-ExecuTorch:voices/af_heart.bin",
+            "voices_af_river": "software-mansion/Kokoro-82M-ExecuTorch:voices/af_river.bin",
+            "voices_af_sarah": "software-mansion/Kokoro-82M-ExecuTorch:voices/af_sarah.bin",
+            "voices_am_adam": "software-mansion/Kokoro-82M-ExecuTorch:voices/am_adam.bin",
+            "voices_am_michael": "software-mansion/Kokoro-82M-ExecuTorch:voices/am_michael.bin",
+            "voices_am_santa": "software-mansion/Kokoro-82M-ExecuTorch:voices/am_santa.bin",
+            "voices_bf_emma": "software-mansion/Kokoro-82M-ExecuTorch:voices/bf_emma.bin",
+            "voices_bm_daniel": "software-mansion/Kokoro-82M-ExecuTorch:voices/bm_daniel.bin",
+            "voices_df_anna": "software-mansion/Kokoro-82M-ExecuTorch:voices/df_anna.bin",
+            "voices_ef_dora": "software-mansion/Kokoro-82M-ExecuTorch:voices/ef_dora.bin",
+            "voices_em_alex": "software-mansion/Kokoro-82M-ExecuTorch:voices/em_alex.bin",
+            "voices_ff_siwis": "software-mansion/Kokoro-82M-ExecuTorch:voices/ff_siwis.bin",
+            "voices_hf_alpha": "software-mansion/Kokoro-82M-ExecuTorch:voices/hf_alpha.bin",
+            "voices_hm_omega": "software-mansion/Kokoro-82M-ExecuTorch:voices/hm_omega.bin",
+            "voices_hm_psi": "software-mansion/Kokoro-82M-ExecuTorch:voices/hm_psi.bin",
+            "voices_if_sara": "software-mansion/Kokoro-82M-ExecuTorch:voices/if_sara.bin",
+            "voices_im_nicola": "software-mansion/Kokoro-82M-ExecuTorch:voices/im_nicola.bin",
+            "voices_jm_kumo": "software-mansion/Kokoro-82M-ExecuTorch:voices/jm_kumo.bin",
+            "voices_pf_dora": "software-mansion/Kokoro-82M-ExecuTorch:voices/pf_dora.bin",
+            "voices_pm_mateusz": "software-mansion/Kokoro-82M-ExecuTorch:voices/pm_mateusz.bin",
+            "voices_pm_santa": "software-mansion/Kokoro-82M-ExecuTorch:voices/pm_santa.bin",
+            "xnnpack_german_duration_predictor_de": "software-mansion/Kokoro-82M-ExecuTorch:xnnpack/german/duration_predictor_de.pte",
+            "xnnpack_german_synthesizer_de": "software-mansion/Kokoro-82M-ExecuTorch:xnnpack/german/synthesizer_de.pte",
+            "xnnpack_polish_duration_predictor_pl": "software-mansion/Kokoro-82M-ExecuTorch:xnnpack/polish/duration_predictor_pl.pte",
+            "xnnpack_polish_synthesizer_pl": "software-mansion/Kokoro-82M-ExecuTorch:xnnpack/polish/synthesizer_pl.pte",
+            "xnnpack_standard_duration_predictor_std": "software-mansion/Kokoro-82M-ExecuTorch:xnnpack/standard/duration_predictor_std.pte"
+        },
+        "recipe": "executorch",
+        "suggested": false,
+        "labels": [
+            "tts"
+        ],
+        "size": 1.1
+    },
     "ThinkSound-SFX": {
         "checkpoints": {
             "main": "ilintar/thinksound-gguf:dit-bf16.gguf",
