@@ -23,7 +23,7 @@ inline const BackendDescriptor descriptor = {
     /*dynamic_models*/  false,
     /*options*/ {},
     /*support*/ {
-        {"cpu", BackendTier::Experimental, BackendFormat::Native, {"linux", "macos", "windows"},
+        {"cpu", BackendTier::Experimental, BackendFormat::Native, {"linux", "macos"},
          {{"cpu", {"arm64", "x86_64"}}}, "ARM64 and x86_64 CPUs (XNNPACK)"},
     },
     /*about*/ {
