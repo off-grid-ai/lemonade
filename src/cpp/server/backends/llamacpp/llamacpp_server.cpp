@@ -558,6 +558,9 @@ void LlamaCppServer::load(const std::string& model_name,
     } else if (llamacpp_backend == "opencl") {
         // Name the GPU so llama-server fails when it is missing instead of quietly running on the CPU.
         push_arg(args, reserved_flags, "--device", "GPUOpenCL");
+    } else if (llamacpp_backend == "metal") {
+        // The same for Metal (Mac and iPhone): a missing graphics chip is an error, never a quiet move to the CPU.
+        push_arg(args, reserved_flags, "--device", "MTL0");
     }
     push_reserved(reserved_flags, "--device", std::vector<std::string>{"-dev"});
 

@@ -376,6 +376,8 @@ void SDServer::load(const std::string& model_name,
     // provides, so neither is guessed from the filename.
     std::string t5xxl_path = model_info.resolved_path("t5xxl");
     std::string vae_path = model_info.resolved_path("vae");
+    // The tiny decoder: a fraction of the full one's memory, which is what lets video fit on a phone.
+    std::string tae_path = model_info.resolved_path("tae");
 
     if (model_path.empty()) {
         throw std::runtime_error("Model file not found for checkpoint: " + model_info.checkpoint());
@@ -404,7 +406,7 @@ void SDServer::load(const std::string& model_name,
         "--listen-port", std::to_string(port_)
     };
 
-    if ((llm_path.empty() && t5xxl_path.empty()) || vae_path.empty()) {
+    if ((llm_path.empty() && t5xxl_path.empty()) || (vae_path.empty() && tae_path.empty())) {
         args.push_back("-m");
         args.push_back(model_path);
         if (!t5xxl_path.empty()) {
@@ -422,8 +424,14 @@ void SDServer::load(const std::string& model_name,
             args.push_back("--t5xxl");
             args.push_back(t5xxl_path);
         }
-        args.push_back("--vae");
-        args.push_back(vae_path);
+        if (!vae_path.empty()) {
+            args.push_back("--vae");
+            args.push_back(vae_path);
+        }
+        if (!tae_path.empty()) {
+            args.push_back("--tae");
+            args.push_back(tae_path);
+        }
     }
 
     if (is_debug()) {
@@ -437,6 +445,7 @@ void SDServer::load(const std::string& model_name,
         "--llm",
         "--t5xxl",
         "--vae",
+        "--tae",
         "-v",
         "--listen-port"
     };

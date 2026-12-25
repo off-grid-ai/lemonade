@@ -1,3 +1,4 @@
+#include <TargetConditionals.h>
 #include "lemon/system_info.h"
 #include <MacTypes.h>
 
@@ -38,7 +39,11 @@ std::vector<GPUInfo> MacOSSystemInfo::detect_metal_gpus() {
 
             // Metal can have multiple devices - enumerate all
             @autoreleasepool {
+#if TARGET_OS_IPHONE
+                NSArray<id<MTLDevice>> *devices = @[];  // one graphics chip on iPhone: the default one, added above
+#else
                 NSArray<id<MTLDevice>> *devices = MTLCopyAllDevices();
+#endif
                 for (id<MTLDevice> dev in devices) {
                     if (dev != device) {  // Skip the default device we already added
                         GPUInfo additional_gpu;

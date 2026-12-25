@@ -13,6 +13,10 @@
 
 namespace fs = std::filesystem;
 
+#if defined(__APPLE__)
+    #include <TargetConditionals.h>  // iPhone has no FSEvents: it takes the generic watcher below
+    #include <sys/stat.h>
+#endif
 #ifdef __linux__
     #define HAS_EPOLL 1
     #include <sys/inotify.h>
@@ -21,7 +25,7 @@ namespace fs = std::filesystem;
     #include <sys/stat.h>
     #include <unistd.h>
     #include <errno.h>
-#elif defined(__APPLE__)
+#elif defined(__APPLE__) && !TARGET_OS_IPHONE
     #include <CoreServices/CoreServices.h>
     #include <condition_variable>
     #include <dispatch/dispatch.h>
@@ -249,7 +253,7 @@ public:
     bool has_watch_;
 };
 
-#elif defined(__APPLE__)
+#elif defined(__APPLE__) && !TARGET_OS_IPHONE
 class DirectoryWatcher::Impl {
 public:
     explicit Impl(const std::string& dir_path)
