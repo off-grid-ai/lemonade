@@ -247,6 +247,7 @@ set(LEMON_BACKENDS
     "sglang|sglang"
     "mlx|mlx"
     "litert|litert"
+    "executorch|executorch"
     "anemll|anemll"
 )
 

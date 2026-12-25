@@ -47,6 +47,9 @@
   "kokoro": {
     "cpu_bin": "builtin"
   },
+  "executorch": {
+    "cpu_bin": "builtin"
+  },
   "litert": {
     "backend": "auto",
     "cpu_bin": "builtin",

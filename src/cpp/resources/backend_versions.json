@@ -737,6 +737,10 @@
     "comment": "mlx-lm from PyPI into its own Python environment; the pin reads mlx-lm-<version>.",
     "metal": "mlx-lm-0.32.2"
   },
+  "executorch": {
+    "comment": "executorch-speech: ExecuTorch 1.5.1 with the Kokoro voices of React Native ExecuTorch.",
+    "cpu": "executorch-speech-v0.2.0"
+  },
   "litert": {
     "comment": "litert-server over LiteRT-LM C library v0.21.0 (litert_lm_c_api-1.2.0).",
     "cpu": "litert-v0.21.0",
