@@ -10,11 +10,11 @@
 namespace lemon {
 namespace backends {
 
-// Runs an exported ONNX model as an ort-server subprocess. v1 serves text
-// classification (/v1/classify): input text -> {label: score}, CPU EP. The
-// server is generic; embeddings/reranking are future capabilities on the same
-// backend (issue #2592).
-class OnnxRuntimeServer : public WrappedServer, public IClassificationServer {
+// Runs an exported ONNX model as an ort-server subprocess on the CPU EP. The
+// model decides which route it serves: classification (/v1/classify), search
+// vectors (/v1/embeddings) or re-ranking (/v1/reranking).
+class OnnxRuntimeServer : public WrappedServer, public IClassificationServer,
+                          public IEmbeddingsServer, public IRerankingServer {
 public:
     static InstallParams get_install_params(const std::string& backend, const std::string& version);
 
@@ -29,6 +29,10 @@ public:
 
     // IClassificationServer
     json classify(const json& request) override;
+
+    // IEmbeddingsServer, IRerankingServer
+    json embeddings(const json& request) override;
+    json reranking(const json& request) override;
 
 private:
     // Forward a classify request to the subprocess and normalize its response.

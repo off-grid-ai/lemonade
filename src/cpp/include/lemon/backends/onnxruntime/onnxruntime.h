@@ -7,8 +7,8 @@ namespace backends {
 namespace onnxruntime {
 
 // The ONNX Runtime backend descriptor (plain data). A generic ORT model server
-// (see lemonade-sdk/ort-server); v1 serves text classification for the router's
-// `classifier` condition type (issue #2592) on the CPU EP. The subprocess is a
+// (see lemonade-sdk/ort-server) on the CPU EP: text classification for the router's
+// `classifier` condition type (issue #2592), search vectors and re-ranking. The subprocess is a
 // self-contained ort-server bundle, like moonshine-server.
 inline const BackendDescriptor descriptor = {
     /*recipe*/          "onnxruntime",
@@ -30,10 +30,10 @@ inline const BackendDescriptor descriptor = {
         {"cpu", BackendTier::Experimental, BackendFormat::Native, {"macos"}, {{"cpu", {"arm64"}}}, "arm64 CPU"},
     },
     /*about*/ {
-        {"cpu", {"Microsoft's ONNX Runtime on the CPU, serving the small classifiers the router uses.",
+        {"cpu", {"Microsoft's ONNX Runtime on the CPU, serving small classifiers, search vectors and re-ranking.",
                  "Microsoft", "lemonade-sdk", "MIT", "https://github.com/microsoft/onnxruntime"}},
     },
-    /*supported_modes*/ {"classification"},
+    /*supported_modes*/ {"classification", "embeddings", "reranking"},
     /*required_checkpoints*/ {"main"},
     /*optional_checkpoints*/ {},
     /*default_capabilities*/ {},

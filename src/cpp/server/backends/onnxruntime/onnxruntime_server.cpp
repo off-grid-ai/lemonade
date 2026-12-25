@@ -110,7 +110,10 @@ std::vector<fs::path> find_complete_model_dirs(const fs::path& root) {
 // The ort-server subprocess speaks a tiny HTTP contract:
 //   GET  /health                     -> 200 when the model is loaded and ready
 //   POST /classify {text[, labels]}  -> 200 {"labels": {"<label>": <score in [0,1]>, ...}}
-// It runs one exported ONNX model (seq-, token-, or zero-shot classification) on the CPU EP.
+//   POST /embeddings {input}         -> 200 OpenAI's embeddings shape
+//   POST /rerank {query, documents}  -> 200 {"results": [{index, relevance_score}, ...]}
+//   GET  /ran_on                     -> 200 which device did the work
+// It runs one exported ONNX model on the CPU EP; a route the model cannot serve answers 400.
 // Distributed as a self-contained bundle by lemonade-sdk/ort-server.
 InstallParams OnnxRuntimeServer::get_install_params(const std::string& backend,
                                                     const std::string& version) {
@@ -245,6 +248,14 @@ json OnnxRuntimeServer::forward_classify(const std::string& text, const json& pa
     if (params.contains("top_k")) body["top_k"] = params["top_k"];
     if (params.contains("labels")) body["labels"] = params["labels"];
     return forward_request("/classify", body, 120);
+}
+
+json OnnxRuntimeServer::embeddings(const json& request) {
+    return forward_request("/embeddings", request, 120);
+}
+
+json OnnxRuntimeServer::reranking(const json& request) {
+    return forward_request("/rerank", request, 120);
 }
 
 json OnnxRuntimeServer::classify(const json& request) {
