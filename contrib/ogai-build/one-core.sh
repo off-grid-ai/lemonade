@@ -26,6 +26,8 @@ elif [ -n "${ONE_CORE_TARGET:-}" ]; then
   T=$ONE_CORE_TARGET; GPU="-DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON"
   # Windows on ARM has no such set in ggml: one build for armv8.7, as llama.cpp's own Windows ARM release (Snapdragon X).
   [ "${T%%-*}" != aarch64 ] || GPU="-DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_CPU_ARM_ARCH=armv8.7-a"
+  # WIN_VULKAN: folder with Vulkan's headers (include/) and import library (libvulkan-1.a): graphics cards too. glslc comes from PATH.
+  [ -z "${WIN_VULKAN:-}" ] || GPU="$GPU -DGGML_VULKAN=ON -DVulkan_INCLUDE_DIR=$WIN_VULKAN/include -DVulkan_LIBRARY=$WIN_VULKAN/libvulkan-1.a -DVulkan_GLSLC_EXECUTABLE=$(command -v glslc)"
   X="-DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=${T%%-*} -DCMAKE_C_COMPILER=$T-clang -DCMAKE_CXX_COMPILER=$T-clang++ -DCMAKE_RC_COMPILER=$T-windres -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER"
 fi
 D="${X:-} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_PREFIX_PATH=$P -DGGML_NATIVE=OFF -DGGML_CUDA_NCCL=OFF -DCMAKE_BUILD_RPATH=$P/lib${RUN:-}"
