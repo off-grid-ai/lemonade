@@ -105,15 +105,17 @@ index 508df7c..94d602c 100644
  }
  #endif
 diff --git a/src/coreml/whisper-encoder.mm b/src/coreml/whisper-encoder.mm
-index 81a5a6a..c943bda 100644
+index 81a5a6a..d94614b 100644
 --- a/src/coreml/whisper-encoder.mm
 +++ b/src/coreml/whisper-encoder.mm
-@@ -9,24 +9,66 @@
+@@ -9,24 +9,77 @@
  
  #include <stdlib.h>
  
 +#include <atomic>
 +#include <map>
++#include <chrono>
++#include <condition_variable>
 +#include <memory>
 +#include <mutex>
 +#include <string>
@@ -121,6 +123,8 @@ index 81a5a6a..c943bda 100644
 +// operations per chip in Core ML's plan; filled in the background, so it outlives the context if needed
 +struct whisper_coreml_plan {
 +    std::mutex mutex;
++    std::condition_variable read;
++    bool done = false;
 +    std::map<std::string, int> ops;
 +};
 +
@@ -129,6 +133,9 @@ index 81a5a6a..c943bda 100644
 +        [MLComputePlan loadContentsOfURL:url configuration:config completionHandler:^(MLComputePlan * found, NSError * error) {
 +            if (!found) {
 +                fprintf(stderr, "whisper_coreml: no compute plan: %s\n", error ? error.localizedDescription.UTF8String : "unknown error");
++                std::lock_guard<std::mutex> lock(plan->mutex);
++                plan->done = true;
++                plan->read.notify_all();
 +                return;
 +            }
 +            std::map<std::string, int> ops;
@@ -150,7 +157,11 @@ index 81a5a6a..c943bda 100644
 +            }
 +            std::lock_guard<std::mutex> lock(plan->mutex);
 +            plan->ops = ops;
++            plan->done = true;
++            plan->read.notify_all();
 +        }];
++    } else {
++        plan->done = true;
 +    }
 +}
 +
@@ -179,7 +190,7 @@ index 81a5a6a..c943bda 100644
  
      const void * data = CFBridgingRetain([[whisper_encoder_impl alloc] initWithContentsOfURL:url_model configuration:config error:nil]);
  
-@@ -37,6 +79,7 @@ struct whisper_coreml_context * whisper_coreml_init(const char * path_model) {
+@@ -37,6 +90,7 @@ struct whisper_coreml_context * whisper_coreml_init(const char * path_model) {
      whisper_coreml_context * ctx = new whisper_coreml_context;
  
      ctx->data = data;
@@ -187,7 +198,7 @@ index 81a5a6a..c943bda 100644
  
      return ctx;
  }
-@@ -46,7 +89,7 @@ void whisper_coreml_free(struct whisper_coreml_context * ctx) {
+@@ -46,7 +100,7 @@ void whisper_coreml_free(struct whisper_coreml_context * ctx) {
      delete ctx;
  }
  
@@ -196,7 +207,7 @@ index 81a5a6a..c943bda 100644
          const whisper_coreml_context * ctx,
                               int64_t   n_ctx,
                               int64_t   n_mel,
-@@ -62,10 +105,41 @@ void whisper_coreml_encode(
+@@ -62,10 +116,43 @@ void whisper_coreml_encode(
      ];
  
      @autoreleasepool {
@@ -223,14 +234,16 @@ index 81a5a6a..c943bda 100644
 +    std::string out;
 +    const int encodes = ctx->encodes;
 +    if (encodes > 0) {
-+        std::lock_guard<std::mutex> lock(ctx->plan->mutex);
++        std::unique_lock<std::mutex> lock(ctx->plan->mutex);
++        // the first replies can be faster than Core ML's plan: the chip is worth a short wait
++        ctx->plan->read.wait_for(lock, std::chrono::seconds(5), [&] { return ctx->plan->done; });
 +        for (const auto & it : ctx->plan->ops) {
 +            const auto & name = names.at(it.first);
 +            out += (out.empty() ? "" : ",") + ("\"" + (it.first == "ANE" ? it.first : "Core ML " + it.first)) + "\":{\"type\":\"" + name.first +
 +                "\",\"description\":\"" + name.second + "\",\"ops\":" + std::to_string((long long) it.second * encodes) + "}";
 +        }
 +        if (out.empty()) {
-+            // an older system, or the plan is not ready yet: say what is known
++            // an older system, or no plan: say what is known
 +            out = "\"Core ML\":{\"type\":\"accel\",\"description\":\"Core ML (chip not reported)\",\"ops\":" + std::to_string(encodes) + "}";
 +        }
 +    }
