@@ -12,6 +12,7 @@
 #include "lemon/runtime_config.h"
 #include "lemon/server_process.h"
 #include "lemon/utils/path_utils.h"
+#include "lemon/utils/process_manager.h"
 #include <lemon/utils/aixlog.hpp>
 
 namespace fs = std::filesystem;
@@ -53,6 +54,20 @@ std::string package_spec(const std::string& pin) {
 std::string registry_repo_id(const std::string& checkpoint) {
     const auto separator = checkpoint.find(':');
     return separator == std::string::npos ? checkpoint : checkpoint.substr(0, separator);
+}
+
+// The device MLX itself runs on, asked of this environment; null when it does not say.
+json mlx_device(const fs::path& python) {
+    json device;
+    const char* ask = "import json, mlx.core as mx; d = mx.default_device(); gpu = d.type == mx.gpu; "
+                      "print(json.dumps({'device': 'Metal' if gpu else 'CPU', 'type': 'gpu' if gpu else 'cpu', "
+                      "'name': 'MLX ' + mx.__version__}))";
+    ProcessManager::run_process_with_output(path_to_utf8(python), {"-I", "-c", ask}, [&device](const std::string& line) {
+        const json said = json::parse(line, nullptr, false);
+        if (said.is_object()) device = said;
+        return true;
+    }, "", 30, false);
+    return device;
 }
 
 }  // namespace
@@ -147,6 +162,7 @@ void MlxServer::load(const std::string& model_name, const ModelInfo& model_info,
         throw std::runtime_error("The MLX model is not downloaded: " + model_name);
     }
     model_path_ = path_to_utf8(snapshot);
+    device_ = mlx_device(python_env::env_python(active->dir));
 
     ServerCommand command;
     command.program = path_to_utf8(python_env::env_python(active->dir));
@@ -161,6 +177,13 @@ void MlxServer::load(const std::string& model_name, const ModelInfo& model_info,
 }
 
 void MlxServer::unload() { stop_server(); }
+
+// mlx_lm.server runs everything on MLX's default device and counts nothing, so there are no "ops" here.
+json MlxServer::update_ran_on() {
+    std::lock_guard<std::mutex> lock(ran_on_mutex_);
+    ran_on_ = device_;
+    return ran_on_;
+}
 
 json MlxServer::prepare_completion_request(const json& request) {
     json prepared = request;

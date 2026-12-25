@@ -656,15 +656,16 @@ protected:
     // Optional metadata: never initiate watchdog recovery or fail a model load.
     json read_context_metadata(const std::string& endpoint) const;
 
-private:
     mutable std::mutex ran_on_mutex_;
-    json ran_on_total_ = json::object();
     json ran_on_;
+
+private:
+    json ran_on_total_ = json::object();
 
 public:
     // Ask the engine which devices it has computed on, and keep what is new since the last call.
     // Null when the engine does not report it: nothing is claimed.
-    json update_ran_on();
+    virtual json update_ran_on();
     json ran_on() const {
         std::lock_guard<std::mutex> lock(ran_on_mutex_);
         return ran_on_;

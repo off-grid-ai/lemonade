@@ -23,6 +23,7 @@ public:
               const RecipeOptions& options,
               bool do_not_upgrade = false) override;
     void unload() override;
+    json update_ran_on() override;
 
 protected:
     // mlx_lm.server loads whatever repo a request names, so every request names the snapshot it runs.
@@ -30,6 +31,7 @@ protected:
 
 private:
     std::string model_path_;
+    json device_;
 };
 
 namespace mlx {
