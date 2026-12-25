@@ -18,6 +18,8 @@
 
 #include <arpa/inet.h>
 #include <dlfcn.h>
+#include <pthread.h>
+#include <chrono>
 #include <mach-o/dyld.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -34,6 +36,7 @@ struct Engine {
     std::thread thread;
     std::atomic<bool> done{false};
     std::atomic<int> rc{-1};
+    std::atomic<uint64_t> thread_id{0};  // pthread_self() of the thread running main()
 };
 
 std::mutex g_mutex;
@@ -64,6 +67,18 @@ std::string engine_dir() {
 
 void ask_to_stop(const std::shared_ptr<Engine>& engine) {
     if (!engine || engine->done) return;
+    // One library copy may run several servers (llama-server for chat, search and voice): stop the one on
+    // this engine's thread. It registers as soon as main() sets its handler, so wait briefly for that.
+    auto stop_thread = reinterpret_cast<int (*)(uint64_t)>(dlsym(engine->lib, "ogai_stop_thread"));
+    if (stop_thread) {
+        for (int i = 0; i < 100 && !engine->done; i++) {
+            const uint64_t tid = engine->thread_id.load();
+            if (tid != 0 && stop_thread(tid)) return;
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        if (!engine->done) LOG(WARNING, "Process") << "Engine never registered its stop handler" << std::endl;
+        return;
+    }
     auto stop = reinterpret_cast<void (*)()>(dlsym(engine->lib, "ogai_stop"));
     if (stop) {
         stop();
@@ -105,6 +120,7 @@ public:
             g_engines[id] = engine;
         }
         engine->thread = std::thread([engine, entry, name] {
+            engine->thread_id = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(pthread_self()));
             const int rc = entry(static_cast<int>(engine->args.size()), engine->argv.data());
             engine->rc = rc;
             engine->done = true;
