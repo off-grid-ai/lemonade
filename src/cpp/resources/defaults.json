@@ -205,6 +205,10 @@
   },
   "websocket_port": "auto",
   "whispercpp": {
+    "ane_args": "",
+    "ane_bin": "builtin",
+    "metal_args": "",
+    "metal_bin": "builtin",
     "opencl_args": "",
     "opencl_bin": "builtin",
     "args": "",

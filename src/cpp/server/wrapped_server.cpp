@@ -715,8 +715,14 @@ json WrappedServer::update_ran_on() {
     const std::string recipe = get_recipe_options().get_recipe();
     if (recipe != "llamacpp" && recipe != "sd-cpp" && recipe != "whispercpp" && recipe != "litert" && recipe != "executorch" && recipe != "anemll" &&
         recipe != "onnxruntime") return json();
-    const json total = read_context_metadata("/ran_on");
+    json total = read_context_metadata("/ran_on");
     if (!total.is_object()) return json();
+    // What the engine had to do differently from what was asked, such as reading a file it could not map.
+    json warnings;
+    if (total.contains("warnings")) {
+        warnings = std::move(total["warnings"]);
+        total.erase("warnings");
+    }
 
     std::lock_guard<std::mutex> lock(ran_on_mutex_);
     json ops = json::object();
@@ -740,6 +746,10 @@ json WrappedServer::update_ran_on() {
                    {"type", total[main_device].value("type", "")},
                    {"name", total[main_device].value("description", "")},
                    {"ops", ops}};
+        if (warnings.is_array() && !warnings.empty()) {
+            for (const json& warning : warnings) LOG(WARNING, "WrappedServer") << recipe << ": " << warning << std::endl;
+            ran_on_["warnings"] = std::move(warnings);
+        }
     }
     return ran_on_;
 }

@@ -1885,6 +1885,7 @@
     "Whisper-Tiny": {
         "checkpoints": {
             "main": "ggerganov/whisper.cpp:ggml-tiny.bin",
+            "coreml_encoder": "ggerganov/whisper.cpp:ggml-tiny-encoder.mlmodelc.zip",
             "npu_cache": "amd/whisper-tiny-onnx-npu:ggml-tiny-encoder-vitisai.rai"
         },
         "recipe": "whispercpp",
@@ -1898,6 +1899,7 @@
     "Whisper-Base": {
         "checkpoints": {
             "main": "ggerganov/whisper.cpp:ggml-base.bin",
+            "coreml_encoder": "ggerganov/whisper.cpp:ggml-base-encoder.mlmodelc.zip",
             "npu_cache": "amd/whisper-base-onnx-npu:ggml-base-encoder-vitisai.rai"
         },
         "recipe": "whispercpp",
@@ -1911,6 +1913,7 @@
     "Whisper-Small": {
         "checkpoints": {
             "main": "ggerganov/whisper.cpp:ggml-small.bin",
+            "coreml_encoder": "ggerganov/whisper.cpp:ggml-small-encoder.mlmodelc.zip",
             "npu_cache": "amd/whisper-small-onnx-npu:ggml-small-encoder-vitisai.rai"
         },
         "recipe": "whispercpp",
@@ -1924,6 +1927,7 @@
     "Whisper-Medium": {
         "checkpoints": {
             "main": "ggerganov/whisper.cpp:ggml-medium.bin",
+            "coreml_encoder": "ggerganov/whisper.cpp:ggml-medium-encoder.mlmodelc.zip",
             "npu_cache": "amd/whisper-medium-onnx-npu:ggml-medium-encoder-vitisai.rai"
         },
         "recipe": "whispercpp",
@@ -1937,6 +1941,7 @@
     "Whisper-Large-v3": {
         "checkpoints": {
             "main": "ggerganov/whisper.cpp:ggml-large-v3.bin",
+            "coreml_encoder": "ggerganov/whisper.cpp:ggml-large-v3-encoder.mlmodelc.zip",
             "npu_cache": "amd/whisper-large-v3-onnx-npu:ggml-large-v3-encoder-vitisai.rai"
         },
         "recipe": "whispercpp",
@@ -1950,6 +1955,7 @@
     "Whisper-Large-v3-Turbo": {
         "checkpoints": {
             "main": "ggerganov/whisper.cpp:ggml-large-v3-turbo.bin",
+            "coreml_encoder": "ggerganov/whisper.cpp:ggml-large-v3-turbo-encoder.mlmodelc.zip",
             "npu_cache": "amd/whisper-large-turbo-onnx-npu:ggml-large-v3-turbo-encoder-vitisai.rai"
         },
         "recipe": "whispercpp",

@@ -569,6 +569,7 @@
     "hrx": "hrx-b129"
   },
   "whispercpp": {
+    "ane": "v1.9.5",
     "opencl": "v1.8.4",
     "cpu": "v1.8.4",
     "cuda": "v1.8.4",

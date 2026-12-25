@@ -31,6 +31,7 @@ inline const BackendDescriptor descriptor = {
     /*support*/ {
         {"npu", BackendTier::Core, BackendFormat::Native, {"windows"}, {{"amd_npu", {"XDNA2"}}}, "XDNA2 NPU"},
         {"metal", BackendTier::Core, BackendFormat::Native, {"macos"}, {{"metal", {}}}, "Apple Silicon GPU"},
+        {"ane", BackendTier::Experimental, BackendFormat::Native, {"macos"}, {{"cpu", {"arm64"}}}, "Apple Neural Engine (Core ML)"},
         {"vulkan", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}, {"amd_gpu", {}}}, "x86_64 CPU"},
         {"cuda", BackendTier::Core, BackendFormat::Native, {"windows", "linux"},
          {{"nvidia_gpu", {"sm_75", "sm_80", "sm_86", "sm_89", "sm_90", "sm_100", "sm_120", "sm_121"}}}, "NVIDIA GPUs (Turing or newer)**"},
@@ -44,6 +45,8 @@ inline const BackendDescriptor descriptor = {
                  "ggml-org", "lemonade-sdk", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
         {"metal", {"whisper.cpp accelerated by Metal on Apple Silicon GPUs.",
                    "ggml-org", "lemonade-sdk", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
+        {"ane", {"whisper.cpp with its encoder on the Apple Neural Engine through Core ML, and its decoder on the GPU.",
+                 "ggml-org", "off-grid-ai", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
         {"vulkan", {"Cross-platform whisper.cpp GPU runtime for most AMD and NVIDIA GPUs.",
                     "ggml-org", "lemonade-sdk", "MIT", "https://github.com/ggml-org/whisper.cpp"}},
         {"cuda", {"whisper.cpp on NVIDIA GPUs through CUDA.",
@@ -57,7 +60,7 @@ inline const BackendDescriptor descriptor = {
     },
     /*supported_modes*/ {"transcription"},
     /*required_checkpoints*/ {"main"},  // npu_cache validated in load() (npu variant only)
-    /*optional_checkpoints*/ {"npu_cache"},
+    /*optional_checkpoints*/ {"npu_cache", "coreml_encoder"},
     /*default_capabilities*/ {"realtime-transcription"},
     /*web_display_name*/ "whisper.cpp",
     /*rocm_channels*/   {},
@@ -66,8 +69,8 @@ inline const BackendDescriptor descriptor = {
     /*version_policy*/  VersionPolicy::Exact,
     /*self_manages_downloads*/ false,
     /*takes_args*/      true,
-    /*arg_variants*/    {"cpu", "npu", "vulkan", "cuda", "rocm", "opencl"},
-    /*bin_variants*/    {"cpu", "npu", "vulkan", "cuda", "opencl"},
+    /*arg_variants*/    {"cpu", "npu", "metal", "ane", "vulkan", "cuda", "rocm", "opencl"},
+    /*bin_variants*/    {"cpu", "npu", "metal", "ane", "vulkan", "cuda", "opencl"},
     /*config_extra*/    nlohmann::json::object(),
 };
 

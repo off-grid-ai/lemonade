@@ -309,7 +309,7 @@ CAPABILITIES = {
     },
     "whisper": {
         "whispercpp": {
-            "backends": ["cpu", "npu", "vulkan", "metal"],
+            "backends": ["cpu", "npu", "ane", "vulkan", "metal"],
             "supports": {
                 "transcription": True,
                 "transcription_with_language": True,

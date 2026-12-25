@@ -127,6 +127,8 @@ InstallParams WhisperServer::get_install_params(const std::string& backend, cons
         throw std::runtime_error("CUDA whisper.cpp has no download yet: set whispercpp.cuda_bin to a whisper-server built with CUDA");
     } else if (backend == "opencl") {
         throw std::runtime_error("OpenCL whisper.cpp has no download yet: set whispercpp.opencl_bin to a whisper-server built with OpenCL");
+    } else if (backend == "ane") {
+        throw std::runtime_error("Core ML whisper.cpp has no download yet: set whispercpp.ane_bin to a whisper-server built with WHISPER_COREML");
     } else if (backend == "metal") {
         params.filename = "whisper-" + version + "-darwin-metal-arm64.tar.gz";
     } else {
@@ -175,6 +177,35 @@ void WhisperServer::download_npu_compiled_cache(const std::string& model_path,
     }
 }
 
+void WhisperServer::prepare_coreml_encoder(const std::string& model_path, const ModelInfo& model_info) {
+    if (model_info.checkpoint("coreml_encoder").empty()) return;  // a local model may have its own beside it
+    const auto source = model_manager_->source_for(model_info, "coreml_encoder");
+    std::string archive = source->present().complete ? source->present().path : "";
+    if (archive.empty()) {
+        const auto acquisition = source->acquisition();
+        if (acquisition.kind != lemon::models::Acquisition::Kind::Plan) {
+            throw std::runtime_error("The Core ML encoder cannot be downloaded: " + model_info.checkpoint("coreml_encoder"));
+        }
+        lemon::models::ArtifactTransfer::with_default_transfers().execute(
+            acquisition.plan, source->auth_headers(), nullptr, {});
+        archive = source->present().path;
+    }
+    // "ggml-tiny-encoder.mlmodelc.zip" holds the folder "ggml-tiny-encoder.mlmodelc".
+    const fs::path folder = fs::path(model_path).parent_path();
+    const fs::path encoder = folder / fs::path(archive).stem();
+    if (fs::exists(encoder / "coremldata.bin")) return;
+    const fs::path unpacking = folder / (fs::path(archive).stem().string() + ".unpacking");
+    fs::remove_all(unpacking);
+    if (!BackendUtils::extract_zip(archive, unpacking.string(), "WhisperServer") ||
+        !fs::exists(unpacking / encoder.filename() / "coremldata.bin")) {
+        fs::remove_all(unpacking);
+        throw std::runtime_error("The Core ML encoder did not unpack: " + archive);
+    }
+    fs::remove_all(encoder);
+    fs::rename(unpacking / encoder.filename(), encoder);
+    fs::remove_all(unpacking);
+}
+
 void WhisperServer::load(const std::string& model_name,
                         const ModelInfo& model_info,
                         const RecipeOptions& options,
@@ -193,7 +224,7 @@ void WhisperServer::load(const std::string& model_name,
     const std::vector<std::string> requested_args = parse_custom_args(whispercpp_args);
     const bool no_gpu = std::any_of(requested_args.begin(), requested_args.end(),
                                     [](const std::string& a) { return a == "-ng" || a == "--no-gpu"; });
-    if (whispercpp_backend == "npu") {
+    if (whispercpp_backend == "npu" || whispercpp_backend == "ane") {
         device_type_ = DEVICE_NPU;
     } else if ((whispercpp_backend == "vulkan" || whispercpp_backend == "cuda" || whispercpp_backend == "rocm" ||
                 whispercpp_backend == "metal" || whispercpp_backend == "opencl") && !no_gpu) {
@@ -215,6 +246,8 @@ void WhisperServer::load(const std::string& model_name,
     // For NPU backend, download the compiled cache (.rai file).
     if (whispercpp_backend == "npu") {
         download_npu_compiled_cache(model_path, model_info, do_not_upgrade);
+    } else if (whispercpp_backend == "ane") {
+        prepare_coreml_encoder(model_path, model_info);
     }
 
     std::string exe_path = BackendUtils::get_backend_binary_path(*whispercpp::spec(), whispercpp_backend);
@@ -288,6 +321,11 @@ void WhisperServer::load(const std::string& model_name,
     // Our whisper.cpp then stops when the GPU is missing (contrib/engine-key); other builds ignore it.
     if (device_type_ == DEVICE_GPU) {
         env_vars.push_back({"WHISPER_REQUIRE_GPU", "1"});
+    }
+
+    // The same engine serves "metal" and "ane": say which, and fail rather than switch when the encoder is missing.
+    if (whispercpp_backend == "ane" || whispercpp_backend == "metal") {
+        env_vars.push_back({"WHISPER_COREML", whispercpp_backend == "ane" ? "1" : "0"});
     }
 
     ServerCommand command;
@@ -575,16 +613,16 @@ std::unique_ptr<WrappedServer> create(const BackendContext& ctx) {
 namespace {
 class WhisperOps : public BackendOps {
 public:
-    // The NPU cache is useful only beside the .bin it was built for, and only the
-    // NPU build of the engine asks for it, so it is fetched on first use.
+    // The NPU cache and the Core ML encoder are useful only beside the .bin they were built
+    // for, and only the "npu" and "ane" backends ask for them, so they are fetched on first use.
     const lemon::models::ArtifactLayout* checkpoint_layout(
         const lemon::models::CheckpointRef& checkpoint) const override {
-        return checkpoint.checkpoint_type == "npu_cache" ? &lemon::models::sibling_layout()
+        return acquires_lazily(checkpoint.checkpoint_type) ? &lemon::models::sibling_layout()
                                                         : nullptr;
     }
 
     bool acquires_lazily(const std::string& checkpoint_type) const override {
-        return checkpoint_type == "npu_cache";
+        return checkpoint_type == "npu_cache" || checkpoint_type == "coreml_encoder";
     }
 
     std::string resolve_checkpoint_path(const ModelInfo& info,

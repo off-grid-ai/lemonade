@@ -41,6 +41,9 @@ private:
                                       const ModelInfo& model_info,
                                       bool do_not_upgrade);
 
+    // Fetch and unpack the Core ML encoder beside the model, where whisper.cpp looks for it
+    void prepare_coreml_encoder(const std::string& model_path, const ModelInfo& model_info);
+
     // Audio file handling
     std::string save_audio_to_temp(const std::string& audio_data,
                                     const std::string& filename);

@@ -47,7 +47,7 @@ InstallParams ExecuTorchServer::get_install_params(const std::string& backend, c
     if (backend != "cpu") throw std::runtime_error("Unknown ExecuTorch backend: " + backend);
     InstallParams params;
     params.repo = "off-grid-ai/lemonade";
-    params.filename = "executorch-speech-" + version + "-" + platform_tag() + ".zip";
+    params.filename = version + "-" + platform_tag() + ".zip";  // the release tag, "executorch-speech-v0.2.0"
     return params;
 }
 
