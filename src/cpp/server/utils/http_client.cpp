@@ -632,6 +632,27 @@ static int progress_callback(void* clientp, curl_off_t dltotal, curl_off_t dlnow
 }
 
 namespace {
+#ifdef __ANDROID__
+// libcurl's built-in CA path does not exist on Android, and the system store names
+// its files by OpenSSL's old subject hash, which CURLOPT_CAPATH cannot look up.
+static const std::string& android_ca_bundle() {
+    static const std::string bundle = [] {
+        std::string pem;
+        for (const char* dir : {"/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts"}) {
+            std::error_code ec;
+            for (std::filesystem::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+                std::ifstream in(it->path(), std::ios::binary);
+                pem.append(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+                pem.push_back('\n');
+            }
+            if (!pem.empty()) break;
+        }
+        return pem;
+    }();
+    return bundle;
+}
+#endif
+
 // Applies scheme and redirect restrictions for a trust boundary. Redirect
 // behavior is supplied separately so extending policy enforcement to POST
 // paths does not silently change their existing no-redirect semantics.
@@ -687,6 +708,12 @@ bool apply_http_security_policy(
     // absent CRL/OCSP responder as fatal.
     if (!set(CURLOPT_SSL_OPTIONS, static_cast<long>(CURLSSLOPT_REVOKE_BEST_EFFORT))) {
         return false;
+    }
+#endif
+#ifdef __ANDROID__
+    if (const auto& ca = android_ca_bundle(); !ca.empty()) {
+        curl_blob blob{const_cast<char*>(ca.data()), ca.size(), CURL_BLOB_NOCOPY};
+        if (!set(CURLOPT_CAINFO_BLOB, &blob)) return false;
     }
 #endif
 
