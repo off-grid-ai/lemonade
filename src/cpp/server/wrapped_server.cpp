@@ -713,7 +713,7 @@ json WrappedServer::read_context_metadata(const std::string& endpoint) const {
 
 json WrappedServer::update_ran_on() {
     const std::string recipe = get_recipe_options().get_recipe();
-    if (recipe != "llamacpp" && recipe != "sd-cpp" && recipe != "whispercpp" && recipe != "litert") return json();
+    if (recipe != "llamacpp" && recipe != "sd-cpp" && recipe != "whispercpp" && recipe != "litert" && recipe != "anemll") return json();
     const json total = read_context_metadata("/ran_on");
     if (!total.is_object()) return json();
 

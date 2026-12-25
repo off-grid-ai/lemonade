@@ -742,5 +742,9 @@
     "cpu": "litert-v0.21.0",
     "gpu": "litert-v0.21.0",
     "npu": "litert-v0.21.0"
+  },
+  "anemll": {
+    "comment": "anemll-server (off-grid-ai/anemll AnemllServer) over ANEMLL 0.3.5's AnemllCore, macOS arm64.",
+    "ane": "anemll-v0.3.5"
   }
 }
