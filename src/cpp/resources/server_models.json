@@ -2084,7 +2084,8 @@
         "checkpoints": {
             "main": "black-forest-labs/FLUX.2-klein-4B:flux-2-klein-4b.safetensors",
             "text_encoder": "Comfy-Org/vae-text-encorder-for-flux-klein-4b:split_files/text_encoders/qwen_3_4b.safetensors",
-            "vae": "Comfy-Org/vae-text-encorder-for-flux-klein-4b:split_files/vae/flux2-vae.safetensors"
+            "vae": "Comfy-Org/vae-text-encorder-for-flux-klein-4b:split_files/vae/flux2-vae.safetensors",
+            "tae": "madebyollin/taef2:taef2.safetensors"
         },
         "recipe": "sd-cpp",
         "suggested": true,
@@ -2098,7 +2099,8 @@
             "cfg_scale": 1,
             "width": 1024,
             "height": 1024,
-            "soft_pixel_cap": 2097152
+            "soft_pixel_cap": 2097152,
+            "sdcpp_args": "--attn-type sage"
         }
     },
     "Flux-2-Klein-9B-GGUF": {
