@@ -64,8 +64,8 @@ static void omitted_language_defaults_to_auto(const MultipartField& audio_field,
           field_equals(fields, "response_format", "json"));
     check((prefix + "keeps temperature default").c_str(),
           field_equals(fields, "temperature", "0.0"));
-    check((prefix + "asks for no timestamps in plain text").c_str(),
-          field_equals(fields, "no_timestamps", "true"));
+    check((prefix + "never asks for no timestamps, which drops speech in long audio").c_str(),
+          field_count(fields, "no_timestamps") == 0);
 }
 
 static void explicit_parameters_are_preserved(const MultipartField& audio_field,

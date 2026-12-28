@@ -25,14 +25,9 @@ inline std::vector<utils::MultipartField> build_multipart_fields(
     fmt_field.data = params.value("response_format", "json");
     fields.push_back(std::move(fmt_field));
 
-    // Plain text carries no timestamps, and whisper words it better when it does not have to place them.
-    const std::string format = params.value("response_format", "json");
-    if (format == "json" || format == "text") {
-        utils::MultipartField no_timestamps_field;
-        no_timestamps_field.name = "no_timestamps";
-        no_timestamps_field.data = "true";
-        fields.push_back(std::move(no_timestamps_field));
-    }
+    // Never ask for no_timestamps: without them whisper steps through long audio in whole 30 s windows and drops
+    // the speech that straddles each edge (a 72 s clip lost a third of its words). The json and text replies are
+    // plain text either way.
 
     utils::MultipartField temp_field;
     temp_field.name = "temperature";
