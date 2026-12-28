@@ -675,6 +675,7 @@
   },
   "kokoro": {
     "cpu": "b21",
+    "cuda": "b21",
     "metal": "b21"
   },
   "vllm": {

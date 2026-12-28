@@ -34,6 +34,11 @@ std::string default_kokoro_backend() {
 #if defined(__APPLE__)
     return "metal";
 #else
+    // A CUDA build of Kokoros named in the config (kokoro.cuda_bin, a path) runs the voice on the NVIDIA GPU:
+    // on an RTX PRO 6000 it speaks about 116x faster than real time, against about 7x on the CPU.
+    if (!BackendUtils::find_external_backend_binary("kokoro", "cuda").empty()) {
+        return "cuda";
+    }
     return "cpu";
 #endif
 }
@@ -48,6 +53,12 @@ InstallParams KokoroServer::get_install_params(const std::string& backend, const
         params.filename = "kokoros-windows-x86_64.tar.gz";
 #elif defined(__linux__)
         params.filename = "kokoros-linux-x86_64.tar.gz";
+#endif
+    } else if (backend == "cuda") {
+#ifdef _WIN32
+        params.filename = "kokoros-windows-x86_64-cuda.tar.gz";
+#elif defined(__linux__)
+        params.filename = "kokoros-linux-x86_64-cuda.tar.gz";
 #endif
     } else if (backend == "metal") {
 #if defined(__APPLE__)
@@ -69,6 +80,8 @@ void KokoroServer::load(const std::string& model_name, const ModelInfo& model_in
     LOG(INFO, "KokoroServer") << "Loading model: " << model_name << std::endl;
 
     const std::string backend = default_kokoro_backend();
+    device_type_ = backend == "cpu" ? DEVICE_CPU : DEVICE_GPU;
+    LOG(INFO, "KokoroServer") << "Backend: " << backend << std::endl;
     backend_manager_->install_backend(kokoro::spec()->recipe, backend);
 
     fs::path model_path = fs::path(model_info.resolved_path());

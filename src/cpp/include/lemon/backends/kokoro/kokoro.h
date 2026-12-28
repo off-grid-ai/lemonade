@@ -25,11 +25,15 @@ inline const BackendDescriptor descriptor = {
     /*options*/ {},
     /*support*/ {
         {"metal", BackendTier::Core, BackendFormat::Native, {"macos"}, {{"metal", {}}}, "Apple Silicon GPU"},
+        {"cuda", BackendTier::Core, BackendFormat::Native, {"windows", "linux"},
+         {{"nvidia_gpu", {"sm_75", "sm_80", "sm_86", "sm_89", "sm_90", "sm_100", "sm_120", "sm_121"}}}, "NVIDIA GPUs (Turing or newer)"},
         {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}}, "x86_64 CPU"},
     },
     /*about*/ {
         {"metal", {"Kokoros, a Rust runtime for the Kokoro text-to-speech model, on Apple Silicon.",
                    "lucasjinreal (Kokoros)", "lemonade-sdk", "Apache-2.0", "https://github.com/lucasjinreal/Kokoros"}},
+        {"cuda", {"Kokoros on NVIDIA GPUs through ONNX Runtime's CUDA provider.",
+                  "lucasjinreal (Kokoros)", "off-grid-ai", "Apache-2.0", "https://github.com/lucasjinreal/Kokoros"}},
         {"cpu", {"Kokoros, a Rust runtime for the Kokoro text-to-speech model, on the CPU.",
                  "lucasjinreal (Kokoros)", "lemonade-sdk", "Apache-2.0", "https://github.com/lucasjinreal/Kokoros"}},
     },
@@ -45,7 +49,7 @@ inline const BackendDescriptor descriptor = {
     /*self_manages_downloads*/ false,
     /*takes_args*/      false,
     /*arg_variants*/    {},
-    /*bin_variants*/    {"cpu"},
+    /*bin_variants*/    {"cpu", "cuda"},
     /*config_extra*/    nlohmann::json::object(),
 };
 
