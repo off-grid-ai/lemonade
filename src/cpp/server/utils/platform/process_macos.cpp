@@ -178,6 +178,10 @@ ProcessHandle MacOSProcessPlatform::spawn(
     posix_spawn_file_actions_t file_actions;
     posix_spawn_file_actions_init(&file_actions);
 
+    // CLOEXEC_DEFAULT closes stdin, stdout and stderr too. A slot left empty goes to the child's first socket, and
+    // whatever a library prints then lands inside an HTTP reply (Core ML does, on its first run). So all three are set.
+    posix_spawn_file_actions_addopen(&file_actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+
     if (inherit_output && filter_health_logs) {
         posix_spawn_file_actions_addclose(&file_actions, stdout_pipe[0]);
         posix_spawn_file_actions_addclose(&file_actions, stderr_pipe[0]);
@@ -185,7 +189,15 @@ ProcessHandle MacOSProcessPlatform::spawn(
         posix_spawn_file_actions_adddup2(&file_actions, stderr_pipe[1], STDERR_FILENO);
         posix_spawn_file_actions_addclose(&file_actions, stdout_pipe[1]);
         posix_spawn_file_actions_addclose(&file_actions, stderr_pipe[1]);
-    } else if (!inherit_output) {
+    } else if (inherit_output) {
+        for (int fd : {STDOUT_FILENO, STDERR_FILENO}) {
+            if (fcntl(fd, F_GETFD) != -1) {
+                posix_spawn_file_actions_addinherit_np(&file_actions, fd);
+            } else {
+                posix_spawn_file_actions_addopen(&file_actions, fd, "/dev/null", O_WRONLY, 0);
+            }
+        }
+    } else {
         posix_spawn_file_actions_addopen(&file_actions, STDOUT_FILENO, "/dev/null", O_WRONLY, 0);
         posix_spawn_file_actions_adddup2(&file_actions, STDOUT_FILENO, STDERR_FILENO);
     }
