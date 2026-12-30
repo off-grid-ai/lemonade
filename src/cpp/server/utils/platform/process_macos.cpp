@@ -299,8 +299,6 @@ void MacOSProcessPlatform::terminate(ProcessHandle handle) {
             reap(handle);
             LOG(INFO, "ProcessManager") << "Process already exited; reaped PID "
                                         << handle.pid << std::endl;
-            LOG(INFO, "ProcessManager") << "Process terminated, waiting for GPU driver cleanup..." << std::endl;
-            std::this_thread::sleep_for(std::chrono::seconds(2));
             return;
         }
     } else if (errno == ECHILD) {
@@ -341,8 +339,8 @@ void MacOSProcessPlatform::terminate(ProcessHandle handle) {
         }
     }
 
-    LOG(INFO, "ProcessManager") << "Process terminated, waiting for GPU driver cleanup..." << std::endl;
-    std::this_thread::sleep_for(std::chrono::seconds(2));
+    // The system gives back a process's GPU memory before it reports the exit, so there is nothing more to wait for.
+    LOG(INFO, "ProcessManager") << "Process terminated" << std::endl;
 }
 
 bool MacOSProcessPlatform::is_running(ProcessHandle handle) {

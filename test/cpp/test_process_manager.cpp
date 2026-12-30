@@ -121,6 +121,19 @@ int main() {
         }
     }
 
+    for (const bool exited : {false, true}) {
+        const pid_t child = exited ? spawn_exiting_child(0) : spawn_running_child();
+        check("fork child to stop", child > 0);
+        if (child <= 0) continue;
+        if (exited) wait_for_zombie(child, std::chrono::seconds(5));
+        const auto start = std::chrono::steady_clock::now();
+        ProcessManager::stop_process(make_handle(child));
+        const auto took = std::chrono::steady_clock::now() - start;
+        check(exited ? "an exited child is stopped at once" : "a child that obeys is stopped at once",
+              took < std::chrono::seconds(1));
+        check("a stopped child is gone", !ProcessManager::is_running(make_handle(child)));
+    }
+
     check("is_running() rejects PID 0",
           !ProcessManager::is_running(make_handle(0)));
     check("is_running() rejects negative PID",
