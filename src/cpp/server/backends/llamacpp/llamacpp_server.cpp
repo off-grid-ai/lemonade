@@ -956,9 +956,9 @@ json LlamaCppServer::normalize_response_model(json response, const json& request
 
 json LlamaCppServer::chat_completion(const json& request) {
     return normalize_response_model(
-        forward_request("/v1/chat/completions",
-                        llamacpp::sanitize_tool_schema_limits(
-                            JsonUtils::with_legacy_max_tokens_alias(request))),
+        json(forward_ordered_request("/v1/chat/completions",
+                                     llamacpp::request_for_llama_server(
+                                         JsonUtils::with_legacy_max_tokens_alias(request)))),
         request);
 }
 
@@ -1274,7 +1274,7 @@ void LlamaCppServer::forward_streaming_request(const std::string& endpoint,
             if (endpoint == "/v1/chat/completions") {
                 JsonUtils::add_legacy_max_tokens_alias(request);
             }
-            body = llamacpp::sanitize_tool_schema_limits(std::move(request)).dump();
+            body = llamacpp::request_for_llama_server(std::move(request)).dump();
         }
     }
 
