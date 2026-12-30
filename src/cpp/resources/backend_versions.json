@@ -556,6 +556,7 @@
   },
   "llamacpp": {
     "opencl": "b13548",
+    "intel-npu": "b13718",
     "vulkan": "b13548",
     "rocm-stable": "b13546",
     "rocm-nightly": "b1413",

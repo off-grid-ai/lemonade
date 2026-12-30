@@ -290,6 +290,8 @@ InstallParams LlamaCppServer::get_install_params(const std::string& backend, con
 #endif
     } else if (resolved_backend == "opencl") {
         throw std::runtime_error("OpenCL llama.cpp has no download yet: set llamacpp.opencl_bin to a llama-server built with OpenCL");
+    } else if (resolved_backend == "intel-npu") {
+        throw std::runtime_error("The Intel NPU has no download here: set llamacpp.intel-npu_bin to a llama-server built with OpenVINO");
     } else if (resolved_backend == "metal") {
         params.repo = "ggml-org/llama.cpp";
 #ifdef __APPLE__

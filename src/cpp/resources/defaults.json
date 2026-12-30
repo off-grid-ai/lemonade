@@ -67,6 +67,8 @@
     "cuda_bin": "builtin",
     "opencl_args": "",
     "opencl_bin": "builtin",
+    "intel-npu_args": "",
+    "intel-npu_bin": "builtin",
     "prefer_system": true,
     "rocm_args": "",
     "rocm_bin": "builtin",

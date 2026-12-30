@@ -50,6 +50,8 @@ inline const BackendDescriptor descriptor = {
           {"gfx942", {/*os*/ {"linux"}, /*channels*/ {}}}}},
         {"opencl", BackendTier::Core, BackendFormat::Native, {"linux"}, {{"cpu", {"arm64"}}}, "Adreno GPUs (Android)"},
         {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64", "arm64"}}}, "x86_64 CPU; ARM64 CPU (Linux)"},
+        // After cpu, so it is never picked by default: whoever starts lemond checks the NPU and its driver.
+        {"intel-npu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}}, "Intel NPU (AI Boost)"},
         {"nathanw", BackendTier::Guest, BackendFormat::Container, {"linux"}, {{"amd_gpu", {"gfx1151"}}}, "AMD Strix Halo (Vulkan performance fork)"},
         {"halobox", BackendTier::Guest, BackendFormat::Container, {"linux"}, {{"amd_gpu", {"gfx1151"}}}, "AMD Strix Halo (Halo Box ROCm fork)"},
     },
@@ -68,6 +70,8 @@ inline const BackendDescriptor descriptor = {
                     "ggml-org", "off-grid-ai", "MIT", "https://github.com/ggml-org/llama.cpp"}},
         {"cpu", {"Uses only the CPU for inference.",
                  "ggml-org", "ggml-org", "MIT", "https://github.com/ggml-org/llama.cpp"}},
+        {"intel-npu", {"llama.cpp on the Intel NPU through OpenVINO.",
+                       "ggml-org", "ggml-org", "MIT", "https://github.com/ggml-org/llama.cpp"}},
         {"nathanw", {"llama.cpp fork tuned for Strix Halo's Vulkan driver, with faster flash attention, quantized KV cache and MoE prefill.",
                      "NathanW (Nathanw1014)", "Donato Capitella (kyuz0)", "MIT",
                      "https://github.com/Nathanw1014/llama.cpp/tree/strix-halo-vulkan"}},
@@ -86,8 +90,8 @@ inline const BackendDescriptor descriptor = {
     /*version_policy*/  VersionPolicy::Exact,
     /*self_manages_downloads*/ false,
     /*takes_args*/      true,
-    /*arg_variants*/    {"rocm", "vulkan", "cuda", "cpu", "opencl"},
-    /*bin_variants*/    {"rocm", "vulkan", "cuda", "cpu", "opencl"},
+    /*arg_variants*/    {"rocm", "vulkan", "cuda", "cpu", "opencl", "intel-npu"},
+    /*bin_variants*/    {"rocm", "vulkan", "cuda", "cpu", "opencl", "intel-npu"},
     /*config_extra*/    {{"prefer_system", true}},
     /*streams_model_from_storage*/ false,
     /*containers*/ {
