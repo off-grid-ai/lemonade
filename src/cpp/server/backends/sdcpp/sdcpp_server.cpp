@@ -409,7 +409,9 @@ void SDServer::load(const std::string& model_name,
         "--listen-port", std::to_string(port_)
     };
 
-    if ((llm_path.empty() && t5xxl_path.empty()) || (vae_path.empty() && tae_path.empty())) {
+    // An SDXL model without its text encoders brings its own CLIP files, which the caller passes in sdcpp_args.
+    const bool has_clip = !model_info.resolved_path("clip_l").empty() || !model_info.resolved_path("clip_g").empty();
+    if ((llm_path.empty() && t5xxl_path.empty() && !has_clip) || (vae_path.empty() && tae_path.empty())) {
         args.push_back("-m");
         args.push_back(model_path);
         if (!t5xxl_path.empty()) {
