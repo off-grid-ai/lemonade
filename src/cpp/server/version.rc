@@ -14,15 +14,15 @@ BEGIN
     BEGIN
         BLOCK "040904E4"
         BEGIN
-            VALUE "CompanyName", "AMD"
-            VALUE "FileDescription", "lemond.exe"
+            VALUE "CompanyName", "Off Grid AI"
+            VALUE "FileDescription", "OGAI-E engine service"
             VALUE "FileVersion", LEMON_VERSION_RC_STRING
             VALUE "InternalName", "lemonade"
             VALUE "LegalCopyright", "Copyright (C) 2024 AMD"
             VALUE "OriginalFilename", "lemond.exe"
-            VALUE "ProductName", "lemond.exe"
+            VALUE "ProductName", "OGAI-E"
             VALUE "ProductVersion", LEMON_VERSION_RC_STRING
-            VALUE "Comments", "Local AI model serving with hardware acceleration"
+            VALUE "Comments", "Built by Off Grid AI from Lemonade, with changes: https://github.com/lemonade-sdk/lemonade"
         END
     END
     BLOCK "VarFileInfo"
