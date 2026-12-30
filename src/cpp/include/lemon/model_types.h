@@ -165,7 +165,8 @@ inline bool find_deployment_mode(const Labels& labels, ModelType& out) {
             out = ModelType::AUDIO_GENERATION;
             return true;
         }
-        if (label == "classification" || label == "classifier") {
+        // A page reader is one more small ONNX model beside the chat, and must not take its place.
+        if (label == "classification" || label == "classifier" || label == "ocr") {
             out = ModelType::CLASSIFICATION;
             return true;
         }
