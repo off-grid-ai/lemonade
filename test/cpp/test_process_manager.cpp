@@ -4,7 +4,6 @@
 #include <chrono>
 #include <csignal>
 #include <cstdio>
-#include <fstream>
 #include <limits>
 #include <string>
 #include <thread>
@@ -48,17 +47,10 @@ pid_t spawn_running_child() {
     return pid;
 }
 
+// Exited, and still there to be reaped: WNOWAIT looks without reaping.
 bool is_zombie(pid_t pid) {
-    std::ifstream stat_file("/proc/" + std::to_string(pid) + "/stat");
-    std::string stat_line;
-    if (!std::getline(stat_file, stat_line)) {
-        return false;
-    }
-
-    const auto close_paren = stat_line.rfind(')');
-    return close_paren != std::string::npos &&
-           close_paren + 2 < stat_line.size() &&
-           stat_line[close_paren + 2] == 'Z';
+    siginfo_t info{};
+    return waitid(P_PID, static_cast<id_t>(pid), &info, WEXITED | WNOHANG | WNOWAIT) == 0 && info.si_pid == pid;
 }
 
 bool wait_for_zombie(pid_t pid, std::chrono::milliseconds timeout) {
