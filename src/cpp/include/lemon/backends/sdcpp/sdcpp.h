@@ -51,6 +51,7 @@ inline const BackendDescriptor descriptor = {
          {{"amd_gpu", {"gfx1150", "gfx1151", "gfx1152", "gfx103X", "gfx110X", "gfx120X"}}}, "Supported AMD ROCm iGPU/dGPU families*"},
         {"opencl", BackendTier::Core, BackendFormat::Native, {"linux"}, {{"cpu", {"arm64"}}}, "Adreno GPUs (Android)"},
         {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64", "arm64"}}}, "x86_64 CPU; ARM64 CPU (Android)"},
+        {"cpu", BackendTier::Core, BackendFormat::Native, {"macos"}, {{"cpu", {"x86_64"}}}, "Intel Mac CPU"},
     },
     /*about*/ {
         {"metal", {"stable-diffusion.cpp image generation accelerated by Metal on Apple Silicon GPUs.",

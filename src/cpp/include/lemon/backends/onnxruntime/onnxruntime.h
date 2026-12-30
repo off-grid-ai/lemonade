@@ -27,7 +27,7 @@ inline const BackendDescriptor descriptor = {
     /*support*/ {
         {"cpu", BackendTier::Experimental, BackendFormat::Native, {"windows"}, {{"cpu", {"x86_64"}}}, "x86_64 CPU"},
         {"cpu", BackendTier::Experimental, BackendFormat::Native, {"linux"}, {{"cpu", {"x86_64", "arm64"}}}, "x86_64/arm64 CPU"},
-        {"cpu", BackendTier::Experimental, BackendFormat::Native, {"macos"}, {{"cpu", {"arm64"}}}, "arm64 CPU"},
+        {"cpu", BackendTier::Experimental, BackendFormat::Native, {"macos"}, {{"cpu", {"arm64", "x86_64"}}}, "arm64/x86_64 CPU"},
     },
     /*about*/ {
         {"cpu", {"Microsoft's ONNX Runtime on the CPU, serving small classifiers, search vectors and re-ranking.",

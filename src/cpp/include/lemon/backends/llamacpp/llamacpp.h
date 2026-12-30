@@ -52,6 +52,7 @@ inline const BackendDescriptor descriptor = {
         {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64", "arm64"}}}, "x86_64 CPU; ARM64 CPU (Linux)"},
         // After cpu, so it is never picked by default: whoever starts lemond checks the NPU and its driver.
         {"intel-npu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}}, "Intel NPU (AI Boost)"},
+        {"cpu", BackendTier::Core, BackendFormat::Native, {"macos"}, {{"cpu", {"x86_64"}}}, "Intel Mac CPU"},
         {"nathanw", BackendTier::Guest, BackendFormat::Container, {"linux"}, {{"amd_gpu", {"gfx1151"}}}, "AMD Strix Halo (Vulkan performance fork)"},
         {"halobox", BackendTier::Guest, BackendFormat::Container, {"linux"}, {{"amd_gpu", {"gfx1151"}}}, "AMD Strix Halo (Halo Box ROCm fork)"},
     },

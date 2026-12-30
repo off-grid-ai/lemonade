@@ -1364,6 +1364,11 @@ json SystemInfo::build_recipes_info(const json& devices) {
         [](const DetectedDevice& d) { return d.type == "metal"; }) == detected_devices.end()) {
         detected_devices.push_back({"metal", "Apple Metal", "metal", true});
     }
+#if defined(__APPLE__) && defined(__x86_64__)
+    // Our engines use Metal on Apple silicon only: an Intel Mac runs them on the processor.
+    detected_devices.erase(std::remove_if(detected_devices.begin(), detected_devices.end(),
+        [](const DetectedDevice& d) { return d.type == "metal"; }), detected_devices.end());
+#endif
 
     // Explicit backend selections in config.json define the recipe default
     // reported to clients. "auto" falls back to RECIPE_DEFS preference order.

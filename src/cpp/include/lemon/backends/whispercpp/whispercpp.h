@@ -39,6 +39,7 @@ inline const BackendDescriptor descriptor = {
          {{"amd_gpu", {"gfx1150", "gfx1151", "gfx110X", "gfx120X"}}}, "Supported AMD ROCm iGPU/dGPU families*"},
         {"opencl", BackendTier::Core, BackendFormat::Native, {"linux"}, {{"cpu", {"arm64"}}}, "Adreno GPUs (Android)"},
         {"cpu", BackendTier::Core, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64", "arm64"}}}, "x86_64 CPU; ARM64 CPU (Android)"},
+        {"cpu", BackendTier::Core, BackendFormat::Native, {"macos"}, {{"cpu", {"x86_64"}}}, "Intel Mac CPU"},
     },
     /*about*/ {
         {"npu", {"whisper.cpp with its encoder offloaded to the Ryzen AI NPU.",

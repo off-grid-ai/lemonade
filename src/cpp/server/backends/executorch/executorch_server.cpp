@@ -25,6 +25,8 @@ namespace {
 std::string platform_tag() {
 #if defined(__ANDROID__)
     return "android-arm64";
+#elif defined(__APPLE__) && defined(__x86_64__)
+    return "macos-x64";
 #elif defined(__APPLE__)
     return "macos-arm64";
 #elif defined(_WIN32)

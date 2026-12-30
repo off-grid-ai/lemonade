@@ -126,6 +126,8 @@ InstallParams OnnxRuntimeServer::get_install_params(const std::string& backend,
         "The onnxruntime backend has no Windows-on-ARM64 build of ort-server yet");
 #elif defined(_WIN32)
     params.filename = "ort-server-" + version + "-windows-x64.zip";
+#elif defined(__APPLE__) && defined(__x86_64__)
+    params.filename = "ort-server-" + version + "-macos-x64.tar.gz";
 #elif defined(__APPLE__)
     params.filename = "ort-server-" + version + "-macos-arm64.tar.gz";
 #elif defined(__ANDROID__)

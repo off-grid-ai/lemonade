@@ -309,6 +309,8 @@ InstallParams LlamaCppServer::get_install_params(const std::string& backend, con
 #else
         params.filename = "llama-" + version + "-bin-ubuntu-x64.tar.gz";
 #endif
+#elif defined(__APPLE__) && defined(__x86_64__)
+        params.filename = "llama-" + version + "-bin-macos-x64.tar.gz";
 #else
         throw std::runtime_error("CPU llamacpp not supported on this platform");
 #endif
