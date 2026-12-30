@@ -1,4 +1,5 @@
 #include <lemon/utils/path_platform.h>
+#include <lemon/utils/path_utils.h>
 #include <unistd.h>
 #include <limits.h>
 #include <cstdlib>
@@ -128,6 +129,16 @@ public:
             if (fs::is_directory(base, ec) && !ec && access(runtime_dir, W_OK | X_OK) == 0) {
                 return base.string();
             }
+        }
+
+        // Containers, services and SSH logins often have neither. The cache folder is this user's own.
+        const std::string cache = lemon::utils::get_cache_dir();
+        if (!cache.empty()) {
+            std::error_code ec;
+            const fs::path dir = lemon::utils::path_from_utf8(cache) / "run";
+            fs::create_directories(dir, ec);
+            if (!ec) fs::permissions(dir, fs::perms::owner_all, ec);
+            if (!ec && access(dir.c_str(), W_OK | X_OK) == 0) return dir.string();
         }
 
         throw std::runtime_error("Unable to resolve writable runtime directory from XDG_RUNTIME_DIR or RUNTIME_DIRECTORY");
