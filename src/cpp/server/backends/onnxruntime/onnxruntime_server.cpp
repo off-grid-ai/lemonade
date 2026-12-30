@@ -6,6 +6,7 @@
 #include "lemon/backends/backend_utils.h"
 #include "lemon/backends/hf_cache_util.h"
 #include "lemon/backend_manager.h"
+#include "lemon/runtime_config.h"
 #include "lemon/utils/path_utils.h"
 #include "lemon/utils/custom_args.h"
 #include "lemon/utils/http_client.h"
@@ -33,6 +34,14 @@ bool is_complete_model_dir(const fs::path& dir) {
     std::error_code ec;
     return fs::exists(dir / "model.onnx", ec) && fs::exists(dir / "tokenizer.json", ec) &&
            fs::exists(dir / "config.json", ec);
+}
+
+// The chip's name for ort-server's --device.
+std::string device_flag(const std::string& backend) {
+    if (backend == "directml") return "dml";
+    if (backend == "ane") return "coreml";
+    if (backend == "hexagon") return "qnn";
+    return backend;
 }
 
 // Relaunch ort-server just long enough to read the error it prints before
@@ -113,11 +122,14 @@ std::vector<fs::path> find_complete_model_dirs(const fs::path& root) {
 //   POST /embeddings {input}         -> 200 OpenAI's embeddings shape
 //   POST /rerank {query, documents}  -> 200 {"results": [{index, relevance_score}, ...]}
 //   GET  /ran_on                     -> 200 which device did the work
-// It runs one exported ONNX model on the CPU EP; a route the model cannot serve answers 400.
+// It runs one exported ONNX model on one chip; a route the model cannot serve answers 400.
 // Distributed as a self-contained bundle by lemonade-sdk/ort-server.
 InstallParams OnnxRuntimeServer::get_install_params(const std::string& backend,
                                                     const std::string& version) {
-    (void)backend;  // CPU-only for v1
+    // The published bundles carry the CPU library. A chip's own comes with an engine pack.
+    if (backend != "cpu") {
+        throw std::runtime_error("ort-server for " + backend + " is not a separate download");
+    }
     InstallParams params;
     // Upstream 0.4.0 classifies only; ours adds search vectors and re-ranking.
     params.repo = "off-grid-ai/ort-server";
@@ -154,9 +166,13 @@ void OnnxRuntimeServer::load(const std::string& model_name,
     LOG(INFO, "OnnxRuntimeServer") << "Per-model settings: " << options.to_log_string() << std::endl;
 
     std::string extra_args = options.get_option("onnxruntime_args");
-    device_type_ = DEVICE_CPU;
+    std::string backend = options.get_option("onnxruntime_backend");
+    if (backend.empty() || backend == "auto") backend = "cpu";
+    RuntimeConfig::validate_backend_choice("onnxruntime", backend);
+    device_type_ = backend == "cpu" ? DEVICE_CPU
+                 : backend == "ane" || backend == "hexagon" ? DEVICE_NPU : DEVICE_GPU;
 
-    backend_manager_->install_backend(onnxruntime::spec()->recipe, "cpu");
+    backend_manager_->install_backend(onnxruntime::spec()->recipe, backend);
 
     std::string model_path = model_info.resolved_path();
     if (model_path.empty() || !fs::exists(model_path)) {
@@ -191,7 +207,7 @@ void OnnxRuntimeServer::load(const std::string& model_name,
     model_path = path_to_utf8(candidates.front());
     LOG(INFO, "OnnxRuntimeServer") << "Using model: " << model_path << std::endl;
 
-    std::string executable = BackendUtils::get_backend_binary_path(*onnxruntime::spec(), "cpu");
+    std::string executable = BackendUtils::get_backend_binary_path(*onnxruntime::spec(), backend);
     LOG(INFO, "OnnxRuntimeServer") << "Using executable: " << executable << std::endl;
 
     port_ = utils::ProcessManager::find_free_port(8001);
@@ -203,8 +219,13 @@ void OnnxRuntimeServer::load(const std::string& model_name,
         "--model-path", model_path,
         "--port", std::to_string(port_),
     };
+    // Not said for the CPU, its default: an ort-server from before 0.6.0 knows no --device.
+    if (backend != "cpu") {
+        args.push_back("--device");
+        args.push_back(device_flag(backend));
+    }
 
-    std::set<std::string> reserved_flags = {"--model-path", "--port"};
+    std::set<std::string> reserved_flags = {"--model-path", "--port", "--device"};
     if (!extra_args.empty()) {
         std::string validation_error = validate_custom_args(extra_args, reserved_flags);
         if (!validation_error.empty()) {

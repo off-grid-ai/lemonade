@@ -96,9 +96,20 @@
   "no_fetch_executables": false,
   "offline": false,
   "onnxruntime": {
+    "ane_args": "",
+    "ane_bin": "builtin",
     "args": "",
+    "backend": "auto",
     "cpu_args": "",
-    "cpu_bin": "builtin"
+    "cpu_bin": "builtin",
+    "cuda_args": "",
+    "cuda_bin": "builtin",
+    "directml_args": "",
+    "directml_bin": "builtin",
+    "hexagon_args": "",
+    "hexagon_bin": "builtin",
+    "webgpu_args": "",
+    "webgpu_bin": "builtin"
   },
   "openmoss": {
     "backend": "auto",
