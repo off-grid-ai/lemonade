@@ -1423,6 +1423,18 @@ void Router::load_model(const std::string& model_name,
                 throw std::runtime_error(error_message);
             }
 
+            // Someone is waiting for what a model in use is making; the caller can
+            // try another chip. OGAI-E draws on sd-server directly and pins the
+            // model meanwhile, which is all that shows here of a picture in progress.
+            for (const auto& server : loaded_servers_) {
+                if (server->is_busy() ||
+                    (server->is_pinned() && server->get_recipe_options().get_recipe() == "sd-cpp")) {
+                    LOG(WARNING, "Router") << server->get_model_name()
+                              << " is in use, NOT evicting other models" << std::endl;
+                    throw std::runtime_error(error_message);
+                }
+            }
+
             // Nuclear option: evict all models and retry
             LOG(WARNING, "Router") << "Load failed with non-file-not-found error, "
                       << "evicting all models and retrying..." << std::endl;
